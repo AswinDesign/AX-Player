@@ -29,6 +29,7 @@ fun SubtitlesSheet(
   onToggleSubtitle: (Int) -> Unit,
   isSubtitleSelected: (Int) -> Boolean,
   onAddSubtitle: () -> Unit,
+  onSearchOnline: () -> Unit,
   onOpenSubtitleSettings: () -> Unit,
   onOpenSubtitleDelay: () -> Unit,
   onRemoveSubtitle: (Int) -> Unit,
@@ -69,6 +70,11 @@ fun SubtitlesSheet(
             Icon(Icons.Default.MoreTime, null)
           }
         },
+      )
+      AddTrackRow(
+        title = stringResource(R.string.player_sheets_search_online_sub),
+        onClick = onSearchOnline,
+        icon = Icons.Default.Search,
       )
     },
     track = { item ->

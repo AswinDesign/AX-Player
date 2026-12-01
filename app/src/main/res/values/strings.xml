@@ -254,6 +254,23 @@
   <string name="pref_about_donate_upi">UPI</string>
   <string name="pref_about_donate_upi_id" translatable="false">aadiinarvekar@upi</string>
   <string name="player_sheets_add_ext_sub">Add external subtitles</string>
+  <string name="player_sheets_search_online_sub">Search subtitles online</string>
+  <string name="online_sub_sheet_title">Online subtitles</string>
+  <string name="online_sub_search_hint">Movie or show title</string>
+  <string name="online_sub_search_action">Search</string>
+  <string name="online_sub_searching">Searching...</string>
+  <string name="online_sub_loading">Loading subtitles...</string>
+  <string name="online_sub_clear">Clear</string>
+  <string name="online_sub_close">Close</string>
+  <string name="online_sub_back">Back</string>
+  <string name="online_sub_download">Download</string>
+  <string name="online_sub_pick_title">Pick the matching title</string>
+  <string name="online_sub_no_results">No matching title found. Try a different search.</string>
+  <string name="online_sub_no_subtitles">No subtitles available for this title.</string>
+  <string name="online_sub_all_languages">All</string>
+  <string name="online_sub_movie">Movie</string>
+  <string name="online_sub_series">Series</string>
+  <string name="online_sub_episode_marker" translatable="false">S%1$dE%2$d</string>
   <string name="player_sheets_add_ext_audio">Add external audio tracks</string>
   <string name="player_sheets_tracks_off">Off</string>
   <string name="player_sheets_track_title_w_lang" translatable="false">#%d: %s (%s)</string>

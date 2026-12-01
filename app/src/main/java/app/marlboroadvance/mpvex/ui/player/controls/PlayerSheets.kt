@@ -18,6 +18,7 @@ import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.ChaptersSh
 import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.DecodersSheet
 import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.FrameNavigationSheet
 import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.MoreSheet
+import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.OnlineSubtitleSheet
 import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.PlaybackSpeedSheet
 import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.PlaylistSheet
 import app.marlboroadvance.mpvex.ui.player.controls.components.sheets.SubtitlesSheet
@@ -127,10 +128,22 @@ fun PlayerSheets(
         onToggleSubtitle = onToggleSubtitle,
         isSubtitleSelected = isSubtitleSelected,
         onAddSubtitle = { showFilePicker = true },
+        onSearchOnline = { onShowSheet(Sheets.SubtitlesOnline) },
         onRemoveSubtitle = onRemoveSubtitle,
         onOpenSubtitleSettings = { onOpenPanel(Panels.SubtitleSettings) },
         onOpenSubtitleDelay = { onOpenPanel(Panels.SubtitleDelay) },
         onDismissRequest = onDismissRequest
+      )
+    }
+
+    Sheets.SubtitlesOnline -> {
+      OnlineSubtitleSheet(
+        mediaTitle = viewModel.currentMediaTitle,
+        onDismissRequest = onDismissRequest,
+        onSubtitleSelected = { uri ->
+          onAddSubtitle(uri)
+          onDismissRequest()
+        },
       )
     }
 
