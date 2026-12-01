@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.outlined.Send
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
@@ -485,16 +486,19 @@ object FolderListScreen : Screen {
           FloatingActionButtonMenuItem(
             onClick = {
               isFabExpanded.value = false
-              coroutineScope.launch {
-                val recentlyPlayedVideos = RecentlyPlayedOps.getRecentlyPlayed(limit = 1)
-                val lastPlayed = recentlyPlayedVideos.firstOrNull()
-                if (lastPlayed != null) {
-                  MediaUtils.playFile(lastPlayed.filePath, context, "recently_played_button")
-                }
-              }
+              backstack.add(app.axplayer.ui.browser.recentlyplayed.ContinueWatchingScreen)
             },
             icon = { Icon(Icons.Filled.History, contentDescription = null) },
-            text = { Text(text = "Recently Played") },
+            text = { Text(text = "Continue watching") },
+          )
+
+          FloatingActionButtonMenuItem(
+            onClick = {
+              isFabExpanded.value = false
+              backstack.add(app.axplayer.ui.browser.telegram.TelegramVideosScreen)
+            },
+            icon = { Icon(Icons.Outlined.Send, contentDescription = null) },
+            text = { Text(text = "Telegram downloads") },
           )
 
           FloatingActionButtonMenuItem(

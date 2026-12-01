@@ -17,6 +17,7 @@ Made by [AswinDesign](https://github.com/AswinDesign).
   the picture (drift is what makes subtitles look out of sync at 2x speed)
 - Gesture controls, custom control layouts, PiP, sleep timer, playlists
 - Network streaming (HTTP, SMB and more), folder library, playback history
+- **Continue watching** and **Telegram downloads** in the home screen's + menu
 - **Intro/outro skip**: mark a segment once per file and playback jumps over it
 - **Per-folder playback memory**: speed and subtitle delay remembered per folder
 - **Storage & cleanup**: sizes and one-tap clearing for subtitle downloads, caches,

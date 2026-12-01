@@ -203,6 +203,17 @@
   <string name="player_skip_auto">Skip automatically</string>
   <string name="player_skip_hint">Playback jumps over the marked intro and outro. Markers are saved for this file.</string>
   <string name="player_skip_clear_all">Remove markers</string>
+  <string name="continue_watching_title">Continue watching</string>
+  <string name="continue_watching_empty">Nothing here yet</string>
+  <string name="continue_watching_empty_hint">Videos you play show up here, with their saved resume position.</string>
+  <string name="telegram_title">Telegram downloads</string>
+  <string name="telegram_permission_title">Allow all files access</string>
+  <string name="telegram_permission_body">Telegram keeps its downloads in a folder Android hides from other apps. Grant AX Player &quot;All files access&quot; and its videos appear here.</string>
+  <string name="telegram_permission_hint">Android Settings &gt; Special app access &gt; All files access &gt; AX Player.</string>
+  <string name="telegram_open_settings">Open settings</string>
+  <string name="telegram_empty_title">No Telegram videos found</string>
+  <string name="telegram_empty_hint">Download a video in Telegram first, then refresh. Videos saved outside Telegram are not listed here.</string>
+  <string name="telegram_found">%1$d videos in %2$s</string>
   <string name="pref_storage_title">Storage &amp; cleanup</string>
   <string name="pref_storage_summary">Free space and clear history</string>
   <string name="storage_downloads_title">Downloads</string>
