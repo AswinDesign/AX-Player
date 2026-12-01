@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -160,6 +161,20 @@ object SubtitlesPreferencesScreen : Screen {
 
           item {
             PreferenceCard {
+
+              Preference(
+                title = { Text(stringResource(R.string.pref_sub_customize_title)) },
+                summary = {
+                  Text(
+                    stringResource(R.string.pref_sub_customize_summary),
+                    color = MaterialTheme.colorScheme.outline,
+                  )
+                },
+                onClick = { backstack.add(SubtitleAppearancePreferencesScreen) },
+                icon = { Icon(Icons.Default.Palette, null) },
+              )
+
+              PreferenceDivider()
 
               Preference(
                 title = { Text(stringResource(R.string.pref_online_subtitles)) },

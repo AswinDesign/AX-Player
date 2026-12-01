@@ -17,6 +17,9 @@ Made by [AswinDesign](https://github.com/AswinDesign).
   the picture (drift is what makes subtitles look out of sync at 2x speed)
 - Gesture controls, custom control layouts, PiP, sleep timer, playlists
 - Network streaming (HTTP, SMB and more), folder library, playback history
+- **Subtitle customization in Settings**: font, size, scale, alignment, bold/italic,
+  text/border/background colors, border style, shadow, position and ASS override, with a
+  live preview - no need to start a video first
 - Subtitle preferences: preferred languages, hearing-impaired filter, provider info
 
 ## Online subtitles

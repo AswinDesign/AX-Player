@@ -57,8 +57,9 @@ object SubtitleTiming {
    * with the video, or null when the file looks correctly timed.
    *
    * A subtitle file that ends early (missing credits) produces a ratio very
-   * close to 1.0, so only ratios within 0.8% of a known frame rate conversion
-   * are treated as a real mismatch.
+   * close to 1.0, while a longer re-cut produces an arbitrary ratio; only
+   * values within 0.5% of a known frame rate conversion are treated as a real
+   * mismatch.
    */
   fun fitRatio(subtitleText: String, videoDurationSeconds: Double): Double? {
     if (videoDurationSeconds < 30.0) return null
@@ -69,7 +70,7 @@ object SubtitleTiming {
     if (ratio < 0.7 || ratio > 1.4) return null
     if (kotlin.math.abs(ratio - 1.0) < 0.015) return null
 
-    val known = fpsRatios.any { kotlin.math.abs(it - ratio) <= it * 0.008 }
+    val known = fpsRatios.any { kotlin.math.abs(it - ratio) <= it * 0.005 }
     return if (known) ratio else null
   }
 }
