@@ -110,6 +110,7 @@ enum class Panels {
   SubtitleDelay,
   AudioDelay,
   VideoFilters,
+  SkipSegments,
 }
 
 sealed class PlayerUpdates {

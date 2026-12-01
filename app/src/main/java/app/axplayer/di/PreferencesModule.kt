@@ -9,7 +9,9 @@ import app.axplayer.preferences.DecoderPreferences
 import app.axplayer.preferences.FoldersPreferences
 import app.axplayer.preferences.GesturePreferences
 import app.axplayer.preferences.PlayerPreferences
+import app.axplayer.preferences.FolderPlaybackPreferences
 import app.axplayer.preferences.SettingsManager
+import app.axplayer.preferences.SkipSegmentsPreferences
 import app.axplayer.preferences.SubtitlesPreferences
 import app.axplayer.preferences.preference.AndroidPreferenceStore
 import app.axplayer.preferences.preference.PreferenceStore
@@ -31,5 +33,7 @@ val PreferencesModule =
     singleOf(::AdvancedPreferences)
     single { BrowserPreferences(get(), androidContext()) }
     singleOf(::FoldersPreferences)
+    singleOf(::SkipSegmentsPreferences)
+    singleOf(::FolderPlaybackPreferences)
     singleOf(::SettingsManager)
   }

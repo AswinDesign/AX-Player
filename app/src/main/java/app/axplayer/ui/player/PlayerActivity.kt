@@ -42,6 +42,9 @@ import app.axplayer.preferences.AdvancedPreferences
 import app.axplayer.preferences.AudioPreferences
 import app.axplayer.preferences.BrowserPreferences
 import app.axplayer.preferences.PlayerPreferences
+import app.axplayer.preferences.FolderPlayback
+import app.axplayer.preferences.FolderPlaybackPreferences
+import app.axplayer.preferences.SkipSegmentsPreferences
 import app.axplayer.preferences.SubtitlesPreferences
 import app.axplayer.ui.player.controls.PlayerControls
 import app.axplayer.ui.theme.AxPlayerTheme
@@ -55,6 +58,9 @@ import `is`.xyz.mpv.MPVLib
 import `is`.xyz.mpv.MPVNode
 import `is`.xyz.mpv.Utils
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -137,6 +143,12 @@ class PlayerActivity :
    * Preferences for browser settings.
    */
   private val browserPreferences: BrowserPreferences by inject()
+
+  /**
+   * Intro/outro markers and per-folder playback defaults.
+   */
+  private val skipSegmentsPreferences: SkipSegmentsPreferences by inject()
+  private val folderPlaybackPreferences: FolderPlaybackPreferences by inject()
 
   /**
    * Manager for file operations.
@@ -1678,6 +1690,9 @@ class PlayerActivity :
     // Reset AB loop values when video changes
     viewModel.clearABLoop()
 
+    // Jump over marked intros/outros while this file plays
+    startAutoSkipWatcher()
+
     setIntentExtras(intent.extras)
 
     lifecycleScope.launch(Dispatchers.IO) {
@@ -2040,9 +2055,97 @@ class PlayerActivity :
             },
           ),
         )
+
+        saveFolderPlaybackDefaults()
       }.onFailure { e ->
         Log.e(TAG, "Error saving playback state", e)
       }
+    }
+  }
+
+  // ==================== Intro/outro skip and folder defaults ====================
+
+  private var autoSkipJob: Job? = null
+  private var lastSkipTarget = 0
+
+  /**
+   * Key used to store skip markers: the media title MPV was given for this file.
+   */
+  private fun currentSkipKey(): String = MPVLib.getPropertyString("media-title") ?: ""
+
+  /**
+   * Watches the playback position and seeks past marked intros and outros.
+   */
+  private fun startAutoSkipWatcher() {
+    autoSkipJob?.cancel()
+    lastSkipTarget = 0
+    autoSkipJob =
+      lifecycleScope.launch {
+        while (isActive) {
+          delay(400)
+          if (isFinishing || !mpvInitialized) continue
+          if (!skipSegmentsPreferences.autoSkipEnabled.get()) continue
+
+          val key = currentSkipKey()
+          if (key.isBlank()) continue
+          val segments = skipSegmentsPreferences.segmentsFor(key) ?: continue
+          val position = viewModel.pos ?: continue
+
+          val target =
+            when {
+              segments.hasIntro && position >= segments.introStart && position < segments.introEnd ->
+                segments.introEnd
+              segments.hasOutro && position >= segments.outroStart && position < segments.outroEnd ->
+                segments.outroEnd
+              else -> 0
+            }
+
+          if (target > 0 && target != lastSkipTarget) {
+            lastSkipTarget = target
+            Log.d(TAG, "Skipping segment: $position -> $target")
+            viewModel.seekTo(target)
+          }
+        }
+      }
+  }
+
+  /**
+   * Folder that contains the current media, used for per-folder playback defaults.
+   */
+  private fun folderKeyForCurrentMedia(): String =
+    runCatching {
+      val uri = extractUriFromIntent(intent) ?: return ""
+      val path = uri.toString().substringBefore('?')
+      val folder = path.substringBeforeLast('/', "")
+      if (folder.length > 8) folder else ""
+    }.getOrDefault("")
+
+  /**
+   * Applies the speed and subtitle delay remembered for the current folder.
+   */
+  private fun applyFolderPlaybackDefaults() {
+    val key = folderKeyForCurrentMedia()
+    if (key.isBlank()) return
+    val defaults = folderPlaybackPreferences.get(key) ?: return
+    MPVLib.setPropertyDouble("speed", defaults.speed)
+    MPVLib.setPropertyDouble("sub-delay", defaults.subDelayMs / 1000.0)
+    Log.d(TAG, "Applied folder playback defaults for $key")
+  }
+
+  /**
+   * Remembers the current speed and subtitle delay for the current folder.
+   */
+  private fun saveFolderPlaybackDefaults() {
+    runCatching {
+      val key = folderKeyForCurrentMedia()
+      if (key.isBlank()) return
+      folderPlaybackPreferences.save(
+        key,
+        FolderPlayback(
+          speed = MPVLib.getPropertyDouble("speed") ?: 1.0,
+          subDelayMs = ((MPVLib.getPropertyDouble("sub-delay") ?: 0.0) * 1000.0).toInt(),
+        ),
+      )
     }
   }
 
@@ -2079,6 +2182,9 @@ class PlayerActivity :
 
       applyPlaybackState(state)
       applyDefaultSettings(state)
+
+      // New files in a folder inherit the speed and subtitle delay used there
+      if (state == null) applyFolderPlaybackDefaults()
 
       state != null
     }.onFailure { e ->

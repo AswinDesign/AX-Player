@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Palette
@@ -335,6 +336,26 @@ object PreferencesScreen : Screen {
           
           item {
             PreferenceCard {
+              Preference(
+                title = { Text(text = stringResource(R.string.pref_storage_title)) },
+                summary = {
+                  Text(
+                    text = stringResource(id = R.string.pref_storage_summary),
+                    color = MaterialTheme.colorScheme.outline
+                  )
+                },
+                icon = {
+                  Icon(
+                    Icons.Outlined.Storage,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                  )
+                },
+                onClick = { backstack.add(StoragePreferencesScreen) },
+              )
+
+              PreferenceDivider()
+
               Preference(
 
                 title = { Text(text = stringResource(R.string.pref_advanced)) },

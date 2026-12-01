@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.axplayer.ui.player.Panels
 import app.axplayer.ui.player.controls.components.panels.AudioDelayPanel
+import app.axplayer.ui.player.controls.components.panels.SkipSegmentsPanel
 import app.axplayer.ui.player.controls.components.panels.SubtitleDelayPanel
 import app.axplayer.ui.player.controls.components.panels.SubtitleSettingsPanel
 import app.axplayer.ui.player.controls.components.panels.VideoSettingsPanel
@@ -52,6 +53,9 @@ fun PlayerPanels(
       }
       Panels.VideoFilters -> {
         VideoSettingsPanel(onDismissRequest)
+      }
+      Panels.SkipSegments -> {
+        SkipSegmentsPanel(onDismissRequest)
       }
     }
   }

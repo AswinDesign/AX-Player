@@ -188,6 +188,7 @@ fun PlayerSheets(
         onStartTimer = onStartSleepTimer,
         onDismissRequest = onDismissRequest,
         onEnterFiltersPanel = { onOpenPanel(Panels.VideoFilters) },
+        onEnterSkipPanel = { onOpenPanel(Panels.SkipSegments) },
         onAnime4KChanged = { },
       )
     }
