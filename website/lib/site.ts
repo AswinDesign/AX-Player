@@ -9,22 +9,22 @@
  * Contains metadata, external links, and author information used throughout the application.
  */
 export const siteConfig = {
-  name: "mpvExtended",
+  name: "AX Playertended",
   version: "v1.2.7",
   description:
     "Advanced mpv-based video player for Android with powerful features, seamless playback, and open-source freedom.",
-  url: "https://mpvex.vercel.app",
-  ogImage: "https://mpvex.vercel.app/og.jpg",
+  url: "https://axplayer.vercel.app",
+  ogImage: "https://axplayer.vercel.app/og.jpg",
   icons: {
     icon: "/icon.svg",
     apple: "/apple-icon.png",
   },
   links: {
-    github: "https://github.com/marlboro-advance/mpvEx",
-    releases: "https://github.com/marlboro-advance/mpvEx/releases",
-    latestRelease: "https://github.com/marlboro-advance/mpvEx/releases/latest",
-    izzyOnAndroid: "https://apt.izzysoft.de/packages/app.marlboroadvance.mpvex",
-    contributors: "https://github.com/marlboro-advance/mpvEx/graphs/contributors",
+    github: "https://github.com/marlboro-advance/AX Player",
+    releases: "https://github.com/marlboro-advance/AX Player/releases",
+    latestRelease: "https://github.com/marlboro-advance/AX Player/releases/latest",
+    izzyOnAndroid: "https://apt.izzysoft.de/packages/app.axplayer",
+    contributors: "https://github.com/marlboro-advance/AX Player/graphs/contributors",
   },
   author: {
     name: "marlboro-advance",

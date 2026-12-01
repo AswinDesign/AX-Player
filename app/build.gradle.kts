@@ -11,15 +11,15 @@ plugins {
 }
 
 android {
-  namespace = "app.marlboroadvance.mpvex"
+  namespace = "app.axplayer"
   compileSdk = 37
 
   defaultConfig {
-    applicationId = "app.marlboroadvance.mpvex"
+    applicationId = "app.axplayer"
     minSdk = 26
     targetSdk = 36
-    versionCode = 131
-    versionName = "1.3.1"
+    versionCode = 1
+    versionName = "1.0"
 
     vectorDrawables {
       useSupportLibrary = true
