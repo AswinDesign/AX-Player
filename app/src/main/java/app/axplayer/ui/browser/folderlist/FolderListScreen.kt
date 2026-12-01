@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.outlined.Send
 import androidx.compose.material.icons.filled.Link
@@ -500,15 +499,6 @@ object FolderListScreen : Screen {
             },
             icon = { Icon(Icons.Outlined.Send, contentDescription = null) },
             text = { Text(text = "Telegram downloads") },
-          )
-
-          FloatingActionButtonMenuItem(
-            onClick = {
-              isFabExpanded.value = false
-              backstack.add(app.axplayer.ui.browser.webdownload.WebDownloadsScreen)
-            },
-            icon = { Icon(Icons.Filled.Download, contentDescription = null) },
-            text = { Text(text = "Download from web") },
           )
 
           FloatingActionButtonMenuItem(

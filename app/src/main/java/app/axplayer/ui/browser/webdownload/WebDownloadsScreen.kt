@@ -58,10 +58,17 @@ import kotlinx.coroutines.launch
 
 /** Paste a link from YouTube / Instagram / X and keep the video locally. */
 object WebDownloadsScreen : Screen {
-  @OptIn(ExperimentalMaterial3Api::class)
   @Composable
   override fun Content() {
     val backstack = LocalBackStack.current
+    WebDownloadContent(onBack = { backstack.removeLastOrNull() })
+  }
+}
+
+/** Shared body: standalone screen (with back arrow) and the main-screen tab (no arrow). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun WebDownloadContent(onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
@@ -87,12 +94,14 @@ object WebDownloadsScreen : Screen {
             )
           },
           navigationIcon = {
-            IconButton(onClick = { backstack.removeLastOrNull() }) {
-              Icon(
-                Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.secondary,
-              )
+            if (onBack != null) {
+              IconButton(onClick = onBack) {
+                Icon(
+                  Icons.AutoMirrored.Outlined.ArrowBack,
+                  contentDescription = null,
+                  tint = MaterialTheme.colorScheme.secondary,
+                )
+              }
             }
           },
         )
@@ -298,4 +307,3 @@ object WebDownloadsScreen : Screen {
       }
     }
   }
-}
