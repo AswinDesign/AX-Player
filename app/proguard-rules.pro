@@ -78,3 +78,10 @@
 -keepclassmembers class com.yausername.** { *; }
 -dontwarn com.yausername.**
 -dontwarn org.slf4j.**
+
+# commons-compress extracts the bundled python; ExtraFieldUtils resolves its
+# extra-field classes reflectively, so R8 must not rename or drop any of them.
+-keep class org.apache.commons.compress.** { *; }
+-dontwarn org.apache.commons.compress.**
+-keep class org.apache.commons.io.** { *; }
+-dontwarn org.apache.commons.io.**
