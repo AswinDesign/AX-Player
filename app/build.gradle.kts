@@ -18,8 +18,8 @@ android {
     applicationId = "app.axplayer"
     minSdk = 26
     targetSdk = 36
-    versionCode = 5
-    versionName = "1.4"
+    versionCode = 6
+    versionName = "1.5"
 
     vectorDrawables {
       useSupportLibrary = true
@@ -249,3 +249,16 @@ fun runCommand(command: String): String? =
   } catch (e: Exception) {
     null
   }
+// Web downloader (yt-dlp + ffmpeg, published by the Seal project)
+dependencies {
+  implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")
+  implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
+}
+
+android {
+  packaging {
+    jniLibs {
+      useLegacyPackaging = true
+    }
+  }
+}

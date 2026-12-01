@@ -73,3 +73,8 @@
     java.lang.Object writeReplace();
     java.lang.Object readResolve();
 }
+# yt-dlp / youtubedl-android
+-keep class com.yausername.** { *; }
+-keepclassmembers class com.yausername.** { *; }
+-dontwarn com.yausername.**
+-dontwarn org.slf4j.**

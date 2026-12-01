@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Memory
@@ -336,6 +337,26 @@ object PreferencesScreen : Screen {
           
           item {
             PreferenceCard {
+              Preference(
+                title = { Text(text = stringResource(R.string.web_dl_title)) },
+                summary = {
+                  Text(
+                    text = stringResource(id = R.string.pref_web_dl_summary),
+                    color = MaterialTheme.colorScheme.outline
+                  )
+                },
+                icon = {
+                  Icon(
+                    Icons.Outlined.Download,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                  )
+                },
+                onClick = { backstack.add(app.axplayer.ui.browser.webdownload.WebDownloadsScreen) },
+              )
+
+              PreferenceDivider()
+
               Preference(
                 title = { Text(text = stringResource(R.string.pref_storage_title)) },
                 summary = {
