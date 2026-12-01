@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.Send
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.filled.ViewModule
@@ -499,6 +500,15 @@ object FolderListScreen : Screen {
             },
             icon = { Icon(Icons.Outlined.Send, contentDescription = null) },
             text = { Text(text = "Telegram downloads") },
+          )
+
+          FloatingActionButtonMenuItem(
+            onClick = {
+              isFabExpanded.value = false
+              backstack.add(app.axplayer.ui.browser.networkstreaming.NetworkStreamingScreen)
+            },
+            icon = { Icon(Icons.Filled.Wifi, contentDescription = null) },
+            text = { Text(text = "Network streams") },
           )
 
           FloatingActionButtonMenuItem(

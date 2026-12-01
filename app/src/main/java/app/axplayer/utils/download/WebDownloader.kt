@@ -2,27 +2,40 @@ package app.axplayer.utils.download
 
 import android.content.Context
 import android.media.MediaScannerConnection
+import android.net.Uri
 import android.os.Environment
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.withContext
 
 enum class WebQuality {
+  Uhd,
   FullHd,
   Hd,
   Audio,
 }
 
+enum class WebAudioFormat {
+  M4a,
+  Mp3,
+}
+
 /**
  * Thin wrapper around the bundled yt-dlp engine.
  *
- * The engine (python + yt-dlp + ffmpeg) is extracted on first use, so every call is
- * guarded and errors are surfaced to the UI instead of crashing.
+ * The engine (python + yt-dlp + ffmpeg + quickjs) is extracted on first use, so every
+ * call is guarded and errors are surfaced to the UI instead of crashing.
  */
 object WebDownloader {
   private const val TAG = "WebDownloader"
+  private const val PROCESS_ID = "ax-web-dl"
+  private const val PREFS = "ax_webdl"
+  private const val KEY_UPDATED = "ytdlp_updated_at"
+  private const val UPDATE_INTERVAL_MS = 12 * 60 * 60 * 1000L
+  private const val MIN_FREE_BYTES = 120L * 1024 * 1024
 
   private val initLock = Any()
 
@@ -33,14 +46,11 @@ object WebDownloader {
   var lastError: String? = null
     private set
 
-  private const val PREFS = "ax_webdl"
-  private const val KEY_UPDATED = "ytdlp_updated_at"
-  private const val UPDATE_INTERVAL_MS = 12 * 60 * 60 * 1000L
+  /** yt-dlp version, observable so the screen updates after a self-update. */
+  val engineVersion = MutableStateFlow<String?>(null)
 
-  /** yt-dlp version string, shown so a stale extractor is visible. */
-  @Volatile
-  var engineVersion: String? = null
-    private set
+  /** Result of the last automatic extractor refresh, shown under the version. */
+  val updateNote = MutableStateFlow<String?>(null)
 
   fun init(context: Context): Boolean {
     if (ready) return true
@@ -53,7 +63,7 @@ object WebDownloader {
         callInit("com.yausername.youtubedl_android.YoutubeDL", ctx)
         runCatching { callInit("com.yausername.ffmpeg.FFmpeg", ctx) }
         lastError = null
-        engineVersion = runCatching { YoutubeDL.getInstance().version(ctx) }.getOrNull()
+        engineVersion.value = runCatching { YoutubeDL.getInstance().version(ctx) }.getOrNull()
         ready = true
         true
       } catch (t: Throwable) {
@@ -89,6 +99,23 @@ object WebDownloader {
 
   fun isReady(): Boolean = ready
 
+  /** yt-dlp's cookie jar, shared by every download. */
+  fun cookiesFile(context: Context): File = File(context.filesDir, "cookies.txt")
+
+  fun hasCookies(context: Context): Boolean = cookiesFile(context).length() > 0
+
+  /** Copy a user-picked Netscape cookies.txt into app storage. */
+  fun saveCookies(context: Context, uri: Uri): Result<Unit> = runCatching {
+    context.contentResolver.openInputStream(uri).use { input ->
+      requireNotNull(input) { "Could not read the cookies file" }
+      cookiesFile(context).outputStream().use { output -> input.copyTo(output) }
+    }
+  }
+
+  fun clearCookies(context: Context) {
+    cookiesFile(context).delete()
+  }
+
   /**
    * YouTube changes constantly; the bundled yt-dlp goes stale and then answers
    * "Precondition check failed". Pull the newest extractor at most twice a day so
@@ -101,9 +128,13 @@ object WebDownloader {
     runCatching { YoutubeDL.getInstance().updateYoutubeDL(context.applicationContext) }
       .onSuccess {
         prefs.edit().putLong(KEY_UPDATED, System.currentTimeMillis()).apply()
-        engineVersion = runCatching { YoutubeDL.getInstance().version(context) }.getOrNull()
+        engineVersion.value = runCatching { YoutubeDL.getInstance().version(context) }.getOrNull()
+        updateNote.value = null
       }
-      .onFailure { android.util.Log.w(TAG, "yt-dlp update failed", it) }
+      .onFailure {
+        android.util.Log.w(TAG, "yt-dlp update failed", it)
+        updateNote.value = "Engine update failed, using the installed version"
+      }
   }
 
   fun destinationDir(context: Context): File {
@@ -120,40 +151,7 @@ object WebDownloader {
     return dir
   }
 
-  suspend fun download(context: Context, url: String, quality: WebQuality): Result<File> =
-    withContext(Dispatchers.IO) {
-      try {
-        require(url.startsWith("http://") || url.startsWith("https://")) { "Not a link" }
-        check(init(context)) { lastError ?: "Downloader engine failed to start" }
-        refreshExtractor(context)
-        val dir = destinationDir(context)
-        val before = dir.listFiles()?.map { it.absolutePath }?.toSet().orEmpty()
-        var failure: Throwable? = null
-        for (extra in fallbackClients) {
-          try {
-            YoutubeDL.getInstance().execute(buildRequest(url.trim(), dir, quality, extra))
-            failure = null
-            break
-          } catch (t: Throwable) {
-            failure = t
-            android.util.Log.w(TAG, "download attempt failed", t)
-            if (!isSignInBlock(t)) break
-          }
-        }
-        failure?.let { throw it }
-        val files = dir.listFiles()?.toList().orEmpty()
-        val newest =
-          files
-            .filter { it.isFile && it.absolutePath !in before }
-            .maxByOrNull { it.lastModified() }
-            ?: files.maxByOrNull { it.lastModified() }
-            ?: error("Download finished but no file was found")
-        MediaScannerConnection.scanFile(context, arrayOf(newest.absolutePath), null, null)
-        Result.success(newest)
-      } catch (t: Throwable) {
-        Result.failure(t)
-      }
-    }
+  fun usesPublicStorage(): Boolean = Environment.isExternalStorageManager()
 
   /** Default first, then YouTube clients that often dodge the bot check. */
   private val fallbackClients =
@@ -170,17 +168,82 @@ object WebDownloader {
       text.contains("HTTP Error 400", true)
   }
 
+  suspend fun run(
+    context: Context,
+    url: String,
+    quality: WebQuality,
+    audioFormat: WebAudioFormat,
+    playlist: Boolean,
+    onProgress: (Float, Long, String?) -> Unit,
+  ): Result<File> = withContext(Dispatchers.IO) {
+    try {
+      require(url.startsWith("http://") || url.startsWith("https://")) { "Not a link" }
+      check(init(context)) { lastError ?: "Downloader engine failed to start" }
+      refreshExtractor(context)
+      val dir = destinationDir(context)
+      require(dir.usableSpace > MIN_FREE_BYTES) { "Not enough free space in " + dir.absolutePath }
+      val before = dir.listFiles()?.map { it.absolutePath }?.toSet().orEmpty()
+      var failure: Throwable? = null
+      for (extra in fallbackClients) {
+        try {
+          val request = buildRequest(context, url.trim(), dir, quality, audioFormat, playlist, extra)
+          YoutubeDL.getInstance().execute(request, PROCESS_ID) { progress, eta, line ->
+            onProgress(progress, eta, line)
+          }
+          failure = null
+          break
+        } catch (t: Throwable) {
+          failure = t
+          android.util.Log.w(TAG, "download attempt failed", t)
+          if (!isSignInBlock(t)) break
+        }
+      }
+      failure?.let { throw it }
+      val files = dir.listFiles()?.toList().orEmpty()
+      val newest =
+        files
+          .filter { it.isFile }
+          .filter { it.absolutePath !in before || playlist }
+          .maxByOrNull { it.lastModified() }
+          ?: files.maxByOrNull { it.lastModified() }
+          ?: error("Download finished but no file was found")
+      MediaScannerConnection.scanFile(context, arrayOf(newest.absolutePath), null, null)
+      Result.success(newest)
+    } catch (t: Throwable) {
+      if (t is kotlinx.coroutines.CancellationException) throw t
+      Result.failure(t)
+    }
+  }
+
+  fun cancel() {
+    runCatching { YoutubeDL.getInstance().destroyProcessById(PROCESS_ID) }
+  }
+
   private fun buildRequest(
+    context: Context,
     url: String,
     dir: File,
     quality: WebQuality,
+    audioFormat: WebAudioFormat,
+    playlist: Boolean,
     extra: List<String>,
   ): YoutubeDLRequest {
     val request = YoutubeDLRequest(url)
-    request.addOption("--no-playlist")
+    if (playlist) {
+      request.addOption("--yes-playlist")
+      request.addOption("-o", dir.absolutePath + "/%(playlist_title,playlist).80s/%(playlist_index)02d - %(title).100s [%(id)s].%(ext)s")
+    } else {
+      request.addOption("--no-playlist")
+      request.addOption("-o", dir.absolutePath + "/%(title).100s [%(id)s].%(ext)s")
+    }
     request.addOption("--no-mtime")
-    request.addOption("-o", dir.absolutePath + "/%(title).100s [%(id)s].%(ext)s")
+    val cookies = cookiesFile(context)
+    if (cookies.length() > 0) request.addOption("--cookies", cookies.absolutePath)
     when (quality) {
+      WebQuality.Uhd -> {
+        request.addOption("-f", "bv*[height<=2160]+ba/b[height<=2160]/bv*+ba/b")
+        request.addOption("--merge-output-format", "mp4")
+      }
       WebQuality.FullHd -> {
         request.addOption("-f", "bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b")
         request.addOption("--merge-output-format", "mp4")
@@ -190,9 +253,19 @@ object WebDownloader {
         request.addOption("--merge-output-format", "mp4")
       }
       WebQuality.Audio -> {
-        request.addOption("-f", "ba[ext=m4a]/ba/b")
-        request.addOption("-x")
-        request.addOption("--audio-format", "m4a")
+        when (audioFormat) {
+          WebAudioFormat.M4a -> {
+            request.addOption("-f", "ba[ext=m4a]/ba/b")
+            request.addOption("-x")
+            request.addOption("--audio-format", "m4a")
+          }
+          WebAudioFormat.Mp3 -> {
+            request.addOption("-f", "ba/b")
+            request.addOption("-x")
+            request.addOption("--audio-format", "mp3")
+            request.addOption("--audio-quality", "0")
+          }
+        }
       }
     }
     var index = 0
