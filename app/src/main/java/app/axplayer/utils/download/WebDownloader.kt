@@ -33,6 +33,15 @@ object WebDownloader {
   var lastError: String? = null
     private set
 
+  private const val PREFS = "ax_webdl"
+  private const val KEY_UPDATED = "ytdlp_updated_at"
+  private const val UPDATE_INTERVAL_MS = 12 * 60 * 60 * 1000L
+
+  /** yt-dlp version string, shown so a stale extractor is visible. */
+  @Volatile
+  var engineVersion: String? = null
+    private set
+
   fun init(context: Context): Boolean {
     if (ready) return true
     synchronized(initLock) {
@@ -44,6 +53,7 @@ object WebDownloader {
         callInit("com.yausername.youtubedl_android.YoutubeDL", ctx)
         runCatching { callInit("com.yausername.ffmpeg.FFmpeg", ctx) }
         lastError = null
+        engineVersion = runCatching { YoutubeDL.getInstance().version(ctx) }.getOrNull()
         ready = true
         true
       } catch (t: Throwable) {
@@ -79,6 +89,23 @@ object WebDownloader {
 
   fun isReady(): Boolean = ready
 
+  /**
+   * YouTube changes constantly; the bundled yt-dlp goes stale and then answers
+   * "Precondition check failed". Pull the newest extractor at most twice a day so
+   * sites keep working without shipping a new APK.
+   */
+  private fun refreshExtractor(context: Context) {
+    val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    val last = prefs.getLong(KEY_UPDATED, 0L)
+    if (System.currentTimeMillis() - last < UPDATE_INTERVAL_MS) return
+    runCatching { YoutubeDL.getInstance().updateYoutubeDL(context.applicationContext) }
+      .onSuccess {
+        prefs.edit().putLong(KEY_UPDATED, System.currentTimeMillis()).apply()
+        engineVersion = runCatching { YoutubeDL.getInstance().version(context) }.getOrNull()
+      }
+      .onFailure { android.util.Log.w(TAG, "yt-dlp update failed", it) }
+  }
+
   fun destinationDir(context: Context): File {
     val dir =
       if (Environment.isExternalStorageManager()) {
@@ -95,31 +122,25 @@ object WebDownloader {
 
   suspend fun download(context: Context, url: String, quality: WebQuality): Result<File> =
     withContext(Dispatchers.IO) {
-      runCatching {
+      try {
         require(url.startsWith("http://") || url.startsWith("https://")) { "Not a link" }
         check(init(context)) { lastError ?: "Downloader engine failed to start" }
+        refreshExtractor(context)
         val dir = destinationDir(context)
-        val request = YoutubeDLRequest(url.trim())
-        request.addOption("--no-playlist")
-        request.addOption("--no-mtime")
-        request.addOption("-o", dir.absolutePath + "/%(title).100s [%(id)s].%(ext)s")
-        when (quality) {
-          WebQuality.FullHd -> {
-            request.addOption("-f", "bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b")
-            request.addOption("--merge-output-format", "mp4")
-          }
-          WebQuality.Hd -> {
-            request.addOption("-f", "bv*[height<=720]+ba/b[height<=720]/bv*+ba/b")
-            request.addOption("--merge-output-format", "mp4")
-          }
-          WebQuality.Audio -> {
-            request.addOption("-f", "ba[ext=m4a]/ba/b")
-            request.addOption("-x")
-            request.addOption("--audio-format", "m4a")
+        val before = dir.listFiles()?.map { it.absolutePath }?.toSet().orEmpty()
+        var failure: Throwable? = null
+        for (extra in fallbackClients) {
+          try {
+            YoutubeDL.getInstance().execute(buildRequest(url.trim(), dir, quality, extra))
+            failure = null
+            break
+          } catch (t: Throwable) {
+            failure = t
+            android.util.Log.w(TAG, "download attempt failed", t)
+            if (!isSignInBlock(t)) break
           }
         }
-        val before = dir.listFiles()?.map { it.absolutePath }?.toSet().orEmpty()
-        YoutubeDL.getInstance().execute(request)
+        failure?.let { throw it }
         val files = dir.listFiles()?.toList().orEmpty()
         val newest =
           files
@@ -128,7 +149,57 @@ object WebDownloader {
             ?: files.maxByOrNull { it.lastModified() }
             ?: error("Download finished but no file was found")
         MediaScannerConnection.scanFile(context, arrayOf(newest.absolutePath), null, null)
-        newest
+        Result.success(newest)
+      } catch (t: Throwable) {
+        Result.failure(t)
       }
     }
+
+  /** Default first, then YouTube clients that often dodge the bot check. */
+  private val fallbackClients =
+    listOf(
+      emptyList<String>(),
+      listOf("--extractor-args", "youtube:player_client=tv"),
+      listOf("--extractor-args", "youtube:player_client=web_safari"),
+    )
+
+  private fun isSignInBlock(t: Throwable): Boolean {
+    val text = (t.message ?: "") + " " + (t.cause?.message ?: "")
+    return text.contains("Precondition check failed", true) ||
+      text.contains("Please sign in", true) ||
+      text.contains("HTTP Error 400", true)
+  }
+
+  private fun buildRequest(
+    url: String,
+    dir: File,
+    quality: WebQuality,
+    extra: List<String>,
+  ): YoutubeDLRequest {
+    val request = YoutubeDLRequest(url)
+    request.addOption("--no-playlist")
+    request.addOption("--no-mtime")
+    request.addOption("-o", dir.absolutePath + "/%(title).100s [%(id)s].%(ext)s")
+    when (quality) {
+      WebQuality.FullHd -> {
+        request.addOption("-f", "bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b")
+        request.addOption("--merge-output-format", "mp4")
+      }
+      WebQuality.Hd -> {
+        request.addOption("-f", "bv*[height<=720]+ba/b[height<=720]/bv*+ba/b")
+        request.addOption("--merge-output-format", "mp4")
+      }
+      WebQuality.Audio -> {
+        request.addOption("-f", "ba[ext=m4a]/ba/b")
+        request.addOption("-x")
+        request.addOption("--audio-format", "m4a")
+      }
+    }
+    var index = 0
+    while (index + 1 < extra.size) {
+      request.addOption(extra[index], extra[index + 1])
+      index += 2
+    }
+    return request
+  }
 }

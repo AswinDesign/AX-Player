@@ -575,6 +575,7 @@
 <string name="web_dl_permission">Allow all-files access to save into Downloads/AX Player</string>
 <string name="web_dl_engine">Preparing the downloader…</string>
 <string name="web_dl_retry">Retry</string>
+<string name="web_dl_engine_version">yt-dlp</string>
 <string name="pref_web_dl_summary">Paste a YouTube, Instagram or X link</string>
   <string name="seconds">Seconds</string>
   <string name="milliseconds">Milliseconds</string>

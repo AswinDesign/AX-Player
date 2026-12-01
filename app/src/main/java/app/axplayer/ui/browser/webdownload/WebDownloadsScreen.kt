@@ -269,6 +269,15 @@ fun WebDownloadContent(onBack: (() -> Unit)? = null) {
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        val engineVersion = WebDownloader.engineVersion
+        if (engineVersion != null) {
+          Spacer(Modifier.height(4.dp))
+          Text(
+            text = stringResource(R.string.web_dl_engine_version) + " " + engineVersion,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
         Spacer(Modifier.height(10.dp))
         Text(
           text = stringResource(R.string.web_dl_note),
