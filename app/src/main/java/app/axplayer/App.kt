@@ -43,7 +43,7 @@ class App : Application() {
 
     // Prepare the bundled yt-dlp engine (extracts python + yt-dlp on first run)
     applicationScope.launch {
-      runCatching { com.yausername.youtubedl_android.YoutubeDL.getInstance().init(this@App) }
+      runCatching { app.axplayer.utils.download.WebDownloader.init(this@App) }
         .onFailure { android.util.Log.w("App", "yt-dlp init failed", it) }
     }
 

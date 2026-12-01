@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -81,6 +82,11 @@ fun WebDownloadContent(onBack: (() -> Unit)? = null) {
     var allFiles by remember { mutableStateOf(Environment.isExternalStorageManager()) }
 
     val destination = remember { WebDownloader.destinationDir(context) }
+    var engineReady by remember { mutableStateOf(WebDownloader.isReady()) }
+
+    LaunchedEffect(Unit) {
+      if (!engineReady) engineReady = WebDownloader.init(context)
+    }
 
     Scaffold(
       topBar = {
@@ -290,16 +296,28 @@ fun WebDownloadContent(onBack: (() -> Unit)? = null) {
           }
         }
 
-        if (!WebDownloader.isReady()) {
+        if (!engineReady) {
           Spacer(Modifier.height(10.dp))
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-            Spacer(Modifier.size(8.dp))
+          val reason = WebDownloader.lastError
+          if (reason == null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+              Spacer(Modifier.size(8.dp))
+              Text(
+                text = stringResource(R.string.web_dl_engine),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+          } else {
             Text(
-              text = stringResource(R.string.web_dl_engine),
+              text = stringResource(R.string.web_dl_failed) + ": " + reason,
               style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              color = MaterialTheme.colorScheme.error,
             )
+            TextButton(onClick = { engineReady = WebDownloader.init(context) }) {
+              Text(stringResource(R.string.web_dl_retry))
+            }
           }
         }
 

@@ -24,19 +24,57 @@ enum class WebQuality {
 object WebDownloader {
   private const val TAG = "WebDownloader"
 
+  private val initLock = Any()
+
   @Volatile private var ready = false
+
+  /** Last init failure, shown in the UI so a broken engine is diagnosable. */
+  @Volatile
+  var lastError: String? = null
+    private set
 
   fun init(context: Context): Boolean {
     if (ready) return true
-    return runCatching {
-        YoutubeDL.getInstance().init(context.applicationContext)
+    synchronized(initLock) {
+      if (ready) return true
+      val ctx = context.applicationContext
+      return try {
+        // Reflection keeps this working across youtubedl-android versions, whose
+        // init() is either static (0.17.x) or instance based (0.18.x).
+        callInit("com.yausername.youtubedl_android.YoutubeDL", ctx)
+        runCatching { callInit("com.yausername.ffmpeg.FFmpeg", ctx) }
+        lastError = null
         ready = true
         true
-      }
-      .getOrElse {
-        android.util.Log.w(TAG, "yt-dlp init failed", it)
+      } catch (t: Throwable) {
+        lastError = describe(t)
+        android.util.Log.e(TAG, "yt-dlp init failed", t)
         false
       }
+    }
+  }
+
+  private fun callInit(className: String, context: Context) {
+    val cls = Class.forName(className)
+    val arg = Context::class.java
+    runCatching { cls.getMethod("init", arg).invoke(null, context) }
+      .getOrElse {
+        val instance = cls.getMethod("getInstance").invoke(null)
+        cls.getMethod("init", arg).invoke(instance, context)
+      }
+  }
+
+  private fun describe(t: Throwable): String {
+    val message = StringBuilder(t.javaClass.simpleName)
+    t.message?.let { message.append(": ").append(it) }
+    var cause = t.cause
+    var depth = 0
+    while (cause != null && depth < 2) {
+      message.append(" / ").append(cause.javaClass.simpleName).append(": ").append(cause.message)
+      cause = cause.cause
+      depth++
+    }
+    return message.toString()
   }
 
   fun isReady(): Boolean = ready
@@ -59,7 +97,7 @@ object WebDownloader {
     withContext(Dispatchers.IO) {
       runCatching {
         require(url.startsWith("http://") || url.startsWith("https://")) { "Not a link" }
-        check(init(context)) { "Downloader engine failed to start" }
+        check(init(context)) { lastError ?: "Downloader engine failed to start" }
         val dir = destinationDir(context)
         val request = YoutubeDLRequest(url.trim())
         request.addOption("--no-playlist")
