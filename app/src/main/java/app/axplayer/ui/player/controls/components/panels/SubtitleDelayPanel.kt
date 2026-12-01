@@ -83,13 +83,14 @@ fun SubtitleDelayPanel(
       speed = speedFloat,
       onSpeedChange = { MPVLib.setPropertyDouble("sub-speed", it.toDouble()) },
       onApply = {
+        // Only the delay is a safe global default. A subtitle speed multiplier is
+        // a per-file frame rate correction; persisting it makes every later
+        // subtitle drift behind the picture.
         preferences.defaultSubDelay.set((delayFloat * 1000).roundToInt())
-        val currentSpeed = speed ?: 1.0
-        if (currentSpeed in 0.1..10.0) preferences.defaultSubSpeed.set(currentSpeed.toFloat())
       },
       onReset = {
         MPVLib.setPropertyDouble("sub-delay", preferences.defaultSubDelay.get() / 1000.0)
-        MPVLib.setPropertyDouble("sub-speed", preferences.defaultSubSpeed.get().toDouble())
+        MPVLib.setPropertyDouble("sub-speed", 1.0)
       },
     )
   }

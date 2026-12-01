@@ -21,6 +21,7 @@ import app.axplayer.preferences.AudioPreferences
 import app.axplayer.preferences.GesturePreferences
 import app.axplayer.preferences.PlayerPreferences
 import app.axplayer.preferences.SubtitlesPreferences
+import app.axplayer.domain.subtitles.SubtitleTiming
 import app.axplayer.utils.media.ChecksumUtils
 import app.axplayer.utils.media.MediaInfoParser
 import `is`.xyz.mpv.MPVLib
@@ -393,6 +394,56 @@ class PlayerViewModel(
     }
   }
 
+  /**
+   * Fits the subtitle timing to the video duration.
+   *
+   * mpv keeps subtitles on the media clock, so playback speed itself never
+   * desynchronises them. A file timed for a different frame rate, however,
+   * drifts more and more as playback advances, which is what users perceive as
+   * "subtitles do not keep up" - most visible at higher playback speeds.
+   */
+  private suspend fun applySubtitleTimingCorrection(uri: Uri, silent: Boolean) {
+    runCatching {
+      val duration = MPVLib.getPropertyDouble("duration") ?: return@runCatching
+      if (duration < 30.0) return@runCatching
+
+      val text = readSubtitleFileText(uri) ?: return@runCatching
+      val ratio = SubtitleTiming.fitRatio(text, duration)
+
+      // Reset any stale multiplier; only apply a correction we can prove.
+      MPVLib.setPropertyDouble("sub-speed", ratio ?: 1.0)
+
+      if (ratio != null) {
+        Log.d("PlayerViewModel", "Subtitle timing fitted: x" + ratio)
+        if (!silent) {
+          withContext(Dispatchers.Main) {
+            showToast(
+              host.context.getString(
+                R.string.subtitle_timing_adjusted,
+                String.format(java.util.Locale.US, "%.2f", ratio),
+              ),
+            )
+          }
+        }
+      }
+    }.onFailure { Log.w("PlayerViewModel", "Subtitle timing check failed: " + it.message) }
+  }
+
+  private suspend fun readSubtitleFileText(uri: Uri): String? =
+    withContext(Dispatchers.IO) {
+      runCatching {
+        val bytes =
+          if (uri.scheme == "file") {
+            val path = uri.path ?: return@runCatching null
+            File(path).readBytes()
+          } else {
+            host.context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+          }
+        if (bytes == null || bytes.size > 8 * 1024 * 1024) return@runCatching null
+        String(bytes, Charsets.UTF_8)
+      }.getOrNull()
+    }
+
   fun addSubtitle(uri: Uri, select: Boolean = true, silent: Boolean = false) {
     viewModelScope.launch(Dispatchers.IO) {
       val uriString = uri.toString()
@@ -430,6 +481,10 @@ class PlayerViewModel(
         mpvPathToUriMap[mpvPath] = uri.toString()
         
         MPVLib.command("sub-add", mpvPath, mode)
+
+        // Subtitles timed for another frame rate drift further behind the longer
+        // you watch (twice as fast at 2x speed). Detect and correct that here.
+        applySubtitleTimingCorrection(uri, silent = silent)
 
         // Track external subtitle URI for persistence
         val uriString = uri.toString()

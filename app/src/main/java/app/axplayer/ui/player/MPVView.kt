@@ -254,13 +254,15 @@ class MPVView(
     val fontsDirPath = "${context.filesDir.path}/fonts/"
     MPVLib.setOptionString("sub-fonts-dir", fontsDirPath)
     
-    // Delay and speed for both primary and secondary
+    // Delay for both primary and secondary.
+    // Subtitle timing is never scaled globally: a leftover multiplier makes every
+    // subtitle drift further behind the picture, which is far more visible at 2x
+    // playback speed. Frame rate mismatches are corrected per file instead.
     val subDelay = (subtitlesPreferences.defaultSubDelay.get() / 1000.0).toString()
-    val subSpeed = subtitlesPreferences.defaultSubSpeed.get().toString()
     MPVLib.setOptionString("sub-delay", subDelay)
-    MPVLib.setOptionString("sub-speed", subSpeed)
+    MPVLib.setOptionString("sub-speed", "1.0")
     MPVLib.setOptionString("secondary-sub-delay", subDelay)
-    MPVLib.setOptionString("secondary-sub-speed", subSpeed)
+    MPVLib.setOptionString("secondary-sub-speed", "1.0")
 
     val preferredFont = subtitlesPreferences.font.get()
     if (preferredFont.isNotBlank()) {

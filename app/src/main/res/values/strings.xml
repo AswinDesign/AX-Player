@@ -268,6 +268,7 @@
   <string name="online_sub_series">Series</string>
   <string name="online_sub_episode_marker" translatable="false">S%1$dE%2$d</string>
   <string name="online_sub_disabled">Online subtitle search is turned off in Settings.</string>
+  <string name="subtitle_timing_adjusted">Subtitle timing fitted to the video (x%1$s), so it stays in sync at any playback speed</string>
   <string name="pref_online_subtitles">Online subtitles</string>
   <string name="pref_online_subtitles_summary">Search and download subtitles while a video plays</string>
   <string name="pref_online_subtitles_search_section">Search</string>

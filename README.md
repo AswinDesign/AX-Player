@@ -12,6 +12,9 @@ Made by [AswinDesign](https://github.com/AswinDesign).
 - **Online subtitle search**: while a video plays, search for a title, pick the movie
   or episode, filter by language and download a subtitle without leaving the player
 - Automatic subtitle matching by file name, plus ASS/SSA styling, delay and font options
+- **Subtitle timing fit**: when a subtitle file is written for a different frame rate
+  than the video, the timing is corrected on load so the text does not drift behind
+  the picture (drift is what makes subtitles look out of sync at 2x speed)
 - Gesture controls, custom control layouts, PiP, sleep timer, playlists
 - Network streaming (HTTP, SMB and more), folder library, playback history
 - Subtitle preferences: preferred languages, hearing-impaired filter, provider info

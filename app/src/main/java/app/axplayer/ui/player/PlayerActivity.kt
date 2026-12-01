@@ -2135,7 +2135,12 @@ class PlayerActivity :
     MPVLib.setPropertyDouble("sub-delay", subDelay)
     MPVLib.setPropertyDouble("speed", state.playbackSpeed)
     MPVLib.setPropertyDouble("audio-delay", audioDelay)
-    MPVLib.setPropertyDouble("sub-speed", state.subSpeed)
+    // Only restore a subtitle speed that cannot cause drift; anything else is
+    // recalculated from the subtitle file when it is loaded.
+    MPVLib.setPropertyDouble(
+      "sub-speed",
+      if (state.subSpeed in SANE_SUB_SPEED_RANGE) state.subSpeed else DEFAULT_SUB_SPEED,
+    )
 
     // Restore video zoom from saved state
     MPVLib.setPropertyDouble("video-zoom", state.videoZoom.toDouble())
@@ -2155,8 +2160,10 @@ class PlayerActivity :
    */
   private fun applyDefaultSettings(state: PlaybackStateEntity?) {
     if (state == null) {
-      val defaultSubSpeed = subtitlesPreferences.defaultSubSpeed.get().toDouble()
-      MPVLib.setPropertyDouble("sub-speed", defaultSubSpeed)
+      // Never inherit a stored multiplier here; see applySubtitleTimingCorrection.
+      MPVLib.setPropertyDouble("sub-speed", DEFAULT_SUB_SPEED)
+      val defaultSubDelay = subtitlesPreferences.defaultSubDelay.get() / 1000.0
+      MPVLib.setPropertyDouble("sub-delay", defaultSubDelay)
     }
   }
 
@@ -3500,6 +3507,9 @@ class PlayerActivity :
      * Default subtitle speed (1.0 = normal).
      */
     private const val DEFAULT_SUB_SPEED = 1.0
+
+/** Subtitle timing only ever needs a small multiplier; anything else is stale state. */
+private val SANE_SUB_SPEED_RANGE = 0.8..1.25
 
     /**
      * General tag for logging from PlayerActivity.
