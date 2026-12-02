@@ -639,7 +639,7 @@ fun PlayerControls(
                 modifier =
                   Modifier.size(
                     when (playerUiStyle) {
-                      PlayerUiStyle.Asta -> 48.dp
+                      PlayerUiStyle.Asta -> 40.dp
                       PlayerUiStyle.Glass -> 80.dp
                       PlayerUiStyle.Cinema -> 72.dp
                       PlayerUiStyle.Classic -> if (isPortrait) 72.dp else 96.dp
@@ -691,11 +691,11 @@ fun PlayerControls(
                     tonalElevation = 0.dp,
                     shadowElevation = 0.dp,
                     border =
-                      if (!hideBackground) {
-                        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-                      } else {
-                        null
-                      },
+                      if (!hideBackground && playerUiStyle != PlayerUiStyle.Asta) {
+ BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+ } else {
+ null
+ },
                   ) {
                     Icon(
                       imageVector = Icons.Default.SkipPrevious,
@@ -720,7 +720,7 @@ fun PlayerControls(
                     modifier =
                       Modifier
                         .size(when (playerUiStyle) {
-                          PlayerUiStyle.Asta -> 44.dp
+                          PlayerUiStyle.Asta -> 38.dp
                           PlayerUiStyle.Glass -> 64.dp
                           PlayerUiStyle.Cinema -> 56.dp
                           PlayerUiStyle.Classic -> if (isPortrait) 56.dp else 64.dp
@@ -748,11 +748,11 @@ fun PlayerControls(
                     tonalElevation = 0.dp,
                     shadowElevation = 0.dp,
                     border =
-                      if (!hideBackground) {
-                        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-                      } else {
-                        null
-                      },
+                      if (!hideBackground && playerUiStyle != PlayerUiStyle.Asta) {
+ BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+ } else {
+ null
+ },
                   ) {
                     Image(
                       painter = rememberAnimatedVectorPainter(icon, paused == false),
@@ -794,11 +794,11 @@ fun PlayerControls(
                     tonalElevation = 0.dp,
                     shadowElevation = 0.dp,
                     border =
-                      if (!hideBackground) {
-                        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-                      } else {
-                        null
-                      },
+                      if (!hideBackground && playerUiStyle != PlayerUiStyle.Asta) {
+ BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+ } else {
+ null
+ },
                   ) {
                     Icon(
                       imageVector = Icons.Default.SkipNext,
@@ -825,7 +825,7 @@ fun PlayerControls(
                     Modifier
                       .size(
                         when (playerUiStyle) {
-                          PlayerUiStyle.Asta -> 44.dp
+                          PlayerUiStyle.Asta -> 38.dp
                         PlayerUiStyle.Glass -> 64.dp
                         PlayerUiStyle.Cinema -> 56.dp
                           PlayerUiStyle.Classic -> if (isPortrait) 56.dp else 64.dp
@@ -854,11 +854,11 @@ fun PlayerControls(
                   tonalElevation = 0.dp,
                   shadowElevation = 0.dp,
                   border =
-                    if (!hideBackground) {
-                      BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-                    } else {
-                      null
-                    },
+                    if (!hideBackground && playerUiStyle != PlayerUiStyle.Asta) {
+ BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+ } else {
+ null
+ },
                 ) {
                   Image(
                     painter = rememberAnimatedVectorPainter(icon, paused == false),

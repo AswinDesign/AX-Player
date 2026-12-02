@@ -79,13 +79,12 @@ fun ControlsButton(
     tonalElevation = 0.dp,
     shadowElevation = 0.dp,
     border =
-      if (transparent) {
+      if (transparent || asta) {
         null
       } else {
         BorderStroke(
           1.dp,
           when (uiStyle) {
-            PlayerUiStyle.Asta -> Color.White.copy(alpha = 0.16f)
             PlayerUiStyle.Glass -> Color.White.copy(alpha = 0.18f)
             PlayerUiStyle.Cinema -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
             else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
@@ -100,10 +99,10 @@ fun ControlsButton(
       modifier =
         Modifier
           .padding(
-            horizontal = if (asta) 7.dp else MaterialTheme.spacing.small,
-            vertical = if (asta) 7.dp else MaterialTheme.spacing.small,
+            horizontal = if (asta) 6.dp else MaterialTheme.spacing.small,
+            vertical = if (asta) 6.dp else MaterialTheme.spacing.small,
           )
-          .size(if (asta) 18.dp else 20.dp),
+          .size(if (asta) 17.dp else 20.dp),
     )
   }
 }

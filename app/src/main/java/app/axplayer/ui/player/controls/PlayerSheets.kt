@@ -123,17 +123,16 @@ fun PlayerSheets(
           )
       }
 
-      SubtitlesSheet(
-        tracks = subtitles.toImmutableList(),
-        onToggleSubtitle = onToggleSubtitle,
-        isSubtitleSelected = isSubtitleSelected,
-        onAddSubtitle = { showFilePicker = true },
-        onSearchOnline = { onShowSheet(Sheets.SubtitlesOnline) },
-        onRemoveSubtitle = onRemoveSubtitle,
-        onOpenSubtitleSettings = { onOpenPanel(Panels.SubtitleSettings) },
-        onOpenSubtitleDelay = { onOpenPanel(Panels.SubtitleDelay) },
-        onDismissRequest = onDismissRequest
-      )
+ SubtitlesSheet(
+ tracks = subtitles.toImmutableList(),
+ onToggleSubtitle = onToggleSubtitle,
+ isSubtitleSelected = isSubtitleSelected,
+ onAddSubtitle = { showFilePicker = true },
+ onSubtitleFile = onAddSubtitle,
+ onRemoveSubtitle = onRemoveSubtitle,
+ mediaTitle = currentMediaTitle,
+ onDismissRequest = onDismissRequest
+ )
     }
 
     Sheets.SubtitlesOnline -> {

@@ -64,7 +64,6 @@ import app.axplayer.ui.theme.spacing
 import `is`.xyz.mpv.MPVLib
 import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
-import org.koin.compose.koinInject
 import kotlin.math.roundToInt
 
 @Composable
@@ -99,7 +98,7 @@ fun SubtitleDelayPanel(
 }
 
 @Composable
-private fun CompactSubtitleDelayContent(
+fun CompactSubtitleDelayContent(
   delay: Float,
   onDelayChange: (Float) -> Unit,
   speed: Float,
@@ -107,8 +106,8 @@ private fun CompactSubtitleDelayContent(
   onReset: () -> Unit,
 ) {
   Column(
-    modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.extraSmall),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
+    modifier = Modifier.padding(vertical = 2.dp),
+    verticalArrangement = Arrangement.spacedBy(3.dp),
   ) {
     CompactStepper(
       label = stringResource(R.string.player_sheets_sub_delay_card_delay),
@@ -135,7 +134,7 @@ private fun CompactSubtitleDelayContent(
           Text(
             text = if (step > 0) "+%.1fs".format(step) else "%.1fs".format(step),
             style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
           )
         }
       }
@@ -152,7 +151,7 @@ private fun CompactSubtitleDelayContent(
       Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.weight(1f).height(36.dp).pointerInput(Unit) {
+        modifier = Modifier.weight(1f).height(30.dp).pointerInput(Unit) {
           detectTapGestures(
             onPress = {
               holding = true
@@ -163,21 +162,21 @@ private fun CompactSubtitleDelayContent(
         },
       ) {
         Row(
-          modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+          modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.Center,
         ) {
-          Icon(Icons.AutoMirrored.Filled.VolumeUp, null, modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onPrimary)
-          Spacer(Modifier.size(5.dp))
+          Icon(Icons.AutoMirrored.Filled.VolumeUp, null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onPrimary)
+          Spacer(Modifier.size(4.dp))
           Text(
             stringResource(R.string.player_sheets_sub_delay_subtitle_voice_heard),
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onPrimary,
           )
         }
       }
-      IconButton(onClick = onReset, modifier = Modifier.size(36.dp)) {
-        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.generic_reset), modifier = Modifier.size(18.dp))
+ IconButton(onClick = onReset, modifier = Modifier.size(30.dp)) {
+  Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.generic_reset), modifier = Modifier.size(15.dp))
       }
     }
     Text(
@@ -200,18 +199,25 @@ private fun CompactStepper(
   onDecrease: () -> Unit,
   onIncrease: () -> Unit,
 ) {
-  Row(modifier = Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
-    Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-    Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-    Spacer(Modifier.size(6.dp))
-    RepeatingIconButton(onClick = onDecrease, modifier = Modifier.size(30.dp)) {
-      Icon(Icons.Default.Remove, null, modifier = Modifier.size(16.dp))
-    }
-    Spacer(Modifier.size(4.dp))
-    RepeatingIconButton(onClick = onIncrease, modifier = Modifier.size(30.dp)) {
-      Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
-    }
+ Row(modifier = Modifier.fillMaxWidth().height(32.dp), verticalAlignment = Alignment.CenterVertically) {
+  Text(
+   label,
+   style = MaterialTheme.typography.bodySmall,
+   color = MaterialTheme.colorScheme.onSurfaceVariant,
+   maxLines = 1,
+   overflow = TextOverflow.Ellipsis,
+   modifier = Modifier.weight(1f),
+  )
+  Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+  Spacer(Modifier.size(4.dp))
+  RepeatingIconButton(onClick = onDecrease, modifier = Modifier.size(26.dp)) {
+   Icon(Icons.Default.Remove, null, modifier = Modifier.size(14.dp))
   }
+  Spacer(Modifier.size(2.dp))
+  RepeatingIconButton(onClick = onIncrease, modifier = Modifier.size(26.dp)) {
+   Icon(Icons.Default.Add, null, modifier = Modifier.size(14.dp))
+  }
+ }
 }
 
 @Suppress("LambdaParameterInRestartableEffect") 

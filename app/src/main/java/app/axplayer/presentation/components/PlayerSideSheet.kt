@@ -11,12 +11,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -61,16 +62,23 @@ fun PlayerSideSheet(
   LaunchedEffect(Unit) { visible = true }
   BackHandler(enabled = visible) { dismiss() }
 
-  Box(
+  BoxWithConstraints(
     modifier = Modifier
       .fillMaxSize()
-      .background(Color.Black.copy(alpha = 0.45f))
+      .background(Color.Black.copy(alpha = 0.22f))
       .clickable(
         interactionSource = remember { MutableInteractionSource() },
         indication = null,
         onClick = { dismiss() },
       ),
   ) {
+    val portrait = maxHeight > maxWidth
+    val sheetWidth =
+      if (portrait) {
+        minOf(maxWidth * 0.9f, 380.dp)
+      } else {
+        minOf(maxWidth * 0.52f, 380.dp)
+      }
     AnimatedVisibility(
       visible = visible,
       enter = slideInHorizontally(animationSpec = tween(260)) { it } + fadeIn(tween(180)),
@@ -80,17 +88,16 @@ fun PlayerSideSheet(
       Surface(
         modifier = modifier
           .fillMaxHeight()
-          .fillMaxWidth(0.92f)
-          .widthIn(max = 430.dp)
+          .width(sheetWidth)
           .windowInsetsPadding(WindowInsets.systemBars)
           .clickable(
             interactionSource = remember { MutableInteractionSource() },
             indication = null,
             onClick = {},
           ),
-        shape = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp),
+        shape = RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp),
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 2.dp,
+        tonalElevation = 0.dp,
       ) {
         Box(modifier = Modifier.fillMaxSize()) {
           content()

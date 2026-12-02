@@ -69,7 +69,7 @@ fun TopLeftPlayerControlsLandscape(
       icon = Icons.AutoMirrored.Default.ArrowBack,
       onClick = onBackPress,
       color = if (hideBackground) controlColor else MaterialTheme.colorScheme.onSurface,
-      modifier = Modifier.size(45.dp),
+      modifier = Modifier.size(if (asta) 38.dp else 45.dp),
     )
 
   if (!asta) {
@@ -274,7 +274,7 @@ fun BottomLeftPlayerControlsLandscape(
       val playInteraction = remember { MutableInteractionSource() }
       Box(
         modifier = Modifier
-          .size(38.dp)
+          .size(34.dp)
           .clip(RoundedCornerShape(3.dp))
           .clickable(
             interactionSource = playInteraction,

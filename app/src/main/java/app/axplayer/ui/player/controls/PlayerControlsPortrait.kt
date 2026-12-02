@@ -222,7 +222,7 @@ fun BottomPlayerControlsPortrait(
           playbackSpeed = playbackSpeed,
           buttonSize =
             when (uiStyle) {
-              PlayerUiStyle.Asta -> 36.dp
+              PlayerUiStyle.Asta -> 32.dp
               PlayerUiStyle.Glass -> 42.dp
               PlayerUiStyle.Cinema -> 46.dp
               PlayerUiStyle.Classic -> 40.dp

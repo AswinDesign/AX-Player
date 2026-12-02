@@ -74,6 +74,23 @@ fun OnlineSubtitleSheet(
   onDismissRequest: () -> Unit,
   onSubtitleSelected: (Uri) -> Unit,
 ) {
+  PlayerSideSheet(onDismissRequest = onDismissRequest) {
+    OnlineSubtitleSearchContent(
+      mediaTitle = mediaTitle,
+      onDismissRequest = onDismissRequest,
+      onSubtitleSelected = onSubtitleSelected,
+    )
+  }
+}
+
+@Composable
+fun OnlineSubtitleSearchContent(
+  mediaTitle: String,
+  onDismissRequest: () -> Unit,
+  onSubtitleSelected: (Uri) -> Unit,
+  modifier: Modifier = Modifier,
+  embedded: Boolean = false,
+) {
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
   val focusManager = LocalFocusManager.current
@@ -172,8 +189,7 @@ fun OnlineSubtitleSheet(
     if (onlineSearchEnabled && query.isNotBlank()) searchTitles()
   }
 
-  PlayerSideSheet(onDismissRequest = onDismissRequest) {
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = MaterialTheme.spacing.medium)) {
+  Column(modifier = modifier.fillMaxSize().padding(horizontal = MaterialTheme.spacing.medium)) {
       Row(
         modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.small, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -198,13 +214,15 @@ fun OnlineSubtitleSheet(
           overflow = TextOverflow.Ellipsis,
           modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = onDismissRequest, modifier = Modifier.size(36.dp)) {
+      if (!embedded) {
+        IconButton(onClick = onDismissRequest, modifier = Modifier.size(32.dp)) {
           Icon(
             Icons.Default.Close,
             contentDescription = stringResource(R.string.online_sub_close),
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(18.dp),
           )
         }
+      }
       }
 
       if (selectedTitle == null) {
@@ -358,7 +376,6 @@ fun OnlineSubtitleSheet(
 
       Spacer(Modifier.height(MaterialTheme.spacing.medium))
     }
-  }
 }
 
 @Composable
