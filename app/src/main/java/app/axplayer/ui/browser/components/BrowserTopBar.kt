@@ -3,6 +3,7 @@ package app.axplayer.ui.browser.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,9 @@ import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.Info
@@ -94,6 +98,8 @@ fun BrowserTopBar(
   onTitleLongPress: (() -> Unit)? = null,
   useRemoveIcon: Boolean = false,
   onAddToPlaylistClick: (() -> Unit)? = null,
+  onCopyClick: (() -> Unit)? = null,
+  onCutClick: (() -> Unit)? = null,
 ) {
   if (isInSelectionMode) {
     SelectionTopBar(
@@ -113,6 +119,8 @@ fun BrowserTopBar(
       modifier = modifier,
       useRemoveIcon = useRemoveIcon,
       onAddToPlaylist = onAddToPlaylistClick,
+      onCopy = onCopyClick,
+      onCut = onCutClick,
     )
   } else {
     NormalTopBar(
@@ -314,8 +322,14 @@ private fun SelectionTopBar(
   modifier: Modifier = Modifier,
   useRemoveIcon: Boolean = false,
   onAddToPlaylist: (() -> Unit)? = null,
+  onCopy: (() -> Unit)? = null,
+  onCut: (() -> Unit)? = null,
 ) {
   var showDropdown by remember { mutableStateOf(false) }
+  var showActions by remember { mutableStateOf(false) }
+  val hasSecondaryActions =
+    onShare != null || onCopy != null || onCut != null || onRename != null || onInfo != null ||
+      onBlacklist != null
 
   TopAppBar(
     colors = TopAppBarDefaults.topAppBarColors(
@@ -422,90 +436,66 @@ private fun SelectionTopBar(
         }
       }
 
-      // Rename icon
-      if (onRename != null) {
-        IconButton(
-          onClick = onRename,
-          enabled = isSingleSelection,
-          modifier = Modifier.padding(horizontal = 2.dp),
-        ) {
-          Icon(
-            Icons.Filled.DriveFileRenameOutline,
-            contentDescription = stringResource(R.string.rename),
-            modifier = Modifier.size(24.dp),
-            tint =
-              if (isSingleSelection) {
-                MaterialTheme.colorScheme.secondary
-              } else {
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-              },
-          )
-        }
-      }
-
-      // Info icon
-      if (onInfo != null) {
-        IconButton(
-          onClick = onInfo,
-          enabled = isSingleSelection,
-          modifier = Modifier.padding(horizontal = 2.dp),
-        ) {
-          Icon(
-            Icons.Filled.Info,
-            contentDescription = stringResource(R.string.info),
-            modifier = Modifier.size(24.dp),
-            tint =
-              if (isSingleSelection) {
-                MaterialTheme.colorScheme.secondary
-              } else {
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-              },
-          )
-        }
-      }
-
-      // Share icon
-      if (onShare != null) {
-        IconButton(
-          onClick = onShare,
-          modifier = Modifier.padding(horizontal = 2.dp),
-        ) {
-          Icon(
-            Icons.Filled.Share,
-            contentDescription = stringResource(R.string.generic_share),
-            modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.secondary,
-          )
-        }
-      }
-
-      // Blacklist icon
-      if (onBlacklist != null) {
-        IconButton(
-          onClick = onBlacklist,
-          modifier = Modifier.padding(horizontal = 2.dp),
-        ) {
-          Icon(
-            Icons.Filled.Block,
-            contentDescription = stringResource(R.string.pref_folders_blacklist),
-            modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.secondary,
-          )
-        }
-      }
-
-      // Delete/Remove icon
-      if (onDelete != null) {
-        IconButton(
-          onClick = onDelete,
-          modifier = Modifier.padding(horizontal = 2.dp),
-        ) {
-          Icon(
-            imageVector = if (useRemoveIcon) Icons.Filled.RemoveCircle else Icons.Filled.Delete,
-            contentDescription = stringResource(R.string.delete),
-            modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.error,
-          )
+      // Secondary actions sit in one menu so a narrow phone does not clip them.
+      if (hasSecondaryActions) {
+        Box {
+          IconButton(
+            onClick = { showActions = true },
+            modifier = Modifier.padding(horizontal = 2.dp),
+          ) {
+            Icon(
+              Icons.Filled.MoreVert,
+              contentDescription = stringResource(R.string.selection_options),
+              modifier = Modifier.size(24.dp),
+              tint = MaterialTheme.colorScheme.secondary,
+            )
+          }
+          DropdownMenu(expanded = showActions, onDismissRequest = { showActions = false }) {
+            if (onShare != null) {
+              DropdownMenuItem(
+                text = { Text(stringResource(R.string.generic_share)) },
+                leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
+                onClick = { showActions = false; onShare() },
+              )
+            }
+            if (onCopy != null) {
+              DropdownMenuItem(
+                text = { Text("Copy") },
+                leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) },
+                onClick = { showActions = false; onCopy() },
+              )
+            }
+            if (onCut != null) {
+              DropdownMenuItem(
+                text = { Text("Cut") },
+                leadingIcon = { Icon(Icons.Filled.ContentCut, contentDescription = null) },
+                onClick = { showActions = false; onCut() },
+              )
+            }
+            if (onRename != null) {
+              DropdownMenuItem(
+                text = { Text(stringResource(R.string.rename)) },
+                leadingIcon = { Icon(Icons.Filled.DriveFileRenameOutline, contentDescription = null) },
+                enabled = isSingleSelection,
+                onClick = { showActions = false; onRename() },
+              )
+            }
+            if (onInfo != null) {
+              DropdownMenuItem(
+                text = { Text(stringResource(R.string.info)) },
+                leadingIcon = { Icon(Icons.Filled.Info, contentDescription = null) },
+                enabled = isSingleSelection,
+                onClick = { showActions = false; onInfo() },
+              )
+            }
+            if (onBlacklist != null) {
+              DropdownMenuItem(
+                text = { Text(stringResource(R.string.pref_folders_blacklist)) },
+                leadingIcon = { Icon(Icons.Filled.Block, contentDescription = null) },
+                onClick = { showActions = false; onBlacklist() },
+              )
+            }
+          }
         }
       }
     },

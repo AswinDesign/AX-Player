@@ -496,15 +496,6 @@ object FolderListScreen : Screen {
           FloatingActionButtonMenuItem(
             onClick = {
               isFabExpanded.value = false
-              backstack.add(app.axplayer.ui.browser.telegram.TelegramVideosScreen)
-            },
-            icon = { Icon(Icons.Outlined.Send, contentDescription = null) },
-            text = { Text(text = "Telegram downloads") },
-          )
-
-          FloatingActionButtonMenuItem(
-            onClick = {
-              isFabExpanded.value = false
               backstack.add(app.axplayer.ui.browser.networkstreaming.NetworkStreamingScreen)
             },
             icon = { Icon(Icons.Filled.Wifi, contentDescription = null) },

@@ -198,8 +198,28 @@ object RecentlyPlayedScreen : Screen {
               backStack.add(app.axplayer.ui.preferences.PreferencesScreen)
             },
             isSingleSelection = selectionManager.isSingleSelection,
-            onInfoClick = null, // No info in recently played
-            onShareClick = null,
+            onInfoClick = {
+              val videos = selectionManager.getSelectedItems().mapNotNull {
+                (it as? RecentlyPlayedItem.VideoItem)?.video
+              }
+              val video = videos.singleOrNull()
+              if (video != null) {
+                val intent = Intent(context, app.axplayer.ui.mediainfo.MediaInfoActivity::class.java)
+                intent.action = Intent.ACTION_VIEW
+                intent.data = video.uri
+                context.startActivity(intent)
+                selectionManager.clear()
+              }
+            },
+            onShareClick = {
+              val videos = selectionManager.getSelectedItems().mapNotNull {
+                (it as? RecentlyPlayedItem.VideoItem)?.video
+              }
+              if (videos.isNotEmpty()) {
+                MediaUtils.shareVideos(context, videos)
+                selectionManager.clear()
+              }
+            },
             onPlayClick = null,
             onSelectAll = { selectionManager.selectAll() },
             onInvertSelection = { selectionManager.invertSelection() },
