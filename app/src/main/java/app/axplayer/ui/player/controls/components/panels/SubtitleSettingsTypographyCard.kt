@@ -104,7 +104,7 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
       ) {
         Icon(Icons.Default.FormatColorText, null)
-        Text(stringResource(R.string.player_sheets_sub_typography_card_title))
+        Text(stringResource(R.string.player_sheets_sub_typography_card_title), style = MaterialTheme.typography.bodyMedium)
       }
     },
     modifier = modifier.widthIn(max = CARDS_MAX_WIDTH),

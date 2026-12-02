@@ -184,7 +184,7 @@ object AppearancePreferencesScreen : Screen {
                                     text = stringResource(
                                         when (playerUiStyle) {
                                             PlayerUiStyle.Classic -> R.string.pref_appearance_player_style_classic
-                                            PlayerUiStyle.Minimal -> R.string.pref_appearance_player_style_minimal
+                                            PlayerUiStyle.Asta -> R.string.pref_appearance_player_style_asta
                                             PlayerUiStyle.Glass -> R.string.pref_appearance_player_style_glass
                                             PlayerUiStyle.Cinema -> R.string.pref_appearance_player_style_cinema
                                         },

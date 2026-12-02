@@ -40,13 +40,13 @@ import org.koin.compose.koinInject
 @Composable
 fun SubtitlesMiscellaneousCard(modifier: Modifier = Modifier) {
   val preferences = koinInject<SubtitlesPreferences>()
-  var isExpanded by remember { mutableStateOf(true) }
+  var isExpanded by remember { mutableStateOf(false) }
   ExpandableCard(
     isExpanded,
     title = {
       Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium)) {
         Icon(Icons.Default.Tune, null)
-        Text(stringResource(R.string.player_sheets_sub_misc_card_title))
+        Text(stringResource(R.string.player_sheets_sub_misc_card_title), style = MaterialTheme.typography.bodyMedium)
       }
     },
     onExpand = { isExpanded = !isExpanded },

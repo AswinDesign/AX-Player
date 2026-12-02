@@ -49,6 +49,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -83,6 +85,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -613,7 +616,7 @@ fun PlayerControls(
         }
 
         AnimatedVisibility(
-          visible = controlsShown && !areControlsLocked,
+ visible = controlsShown && !areControlsLocked && !(playerUiStyle == PlayerUiStyle.Asta && !isPortrait),
           enter = fadeIn(playerControlsEnterAnimationSpec()),
           exit = fadeOut(playerControlsExitAnimationSpec()),
           modifier =
@@ -636,7 +639,7 @@ fun PlayerControls(
                 modifier =
                   Modifier.size(
                     when (playerUiStyle) {
-                      PlayerUiStyle.Minimal -> 56.dp
+                      PlayerUiStyle.Asta -> 48.dp
                       PlayerUiStyle.Glass -> 80.dp
                       PlayerUiStyle.Cinema -> 72.dp
                       PlayerUiStyle.Classic -> if (isPortrait) 72.dp else 96.dp
@@ -717,7 +720,7 @@ fun PlayerControls(
                     modifier =
                       Modifier
                         .size(when (playerUiStyle) {
-                          PlayerUiStyle.Minimal -> 48.dp
+                          PlayerUiStyle.Asta -> 44.dp
                           PlayerUiStyle.Glass -> 64.dp
                           PlayerUiStyle.Cinema -> 56.dp
                           PlayerUiStyle.Classic -> if (isPortrait) 56.dp else 64.dp
@@ -822,7 +825,7 @@ fun PlayerControls(
                     Modifier
                       .size(
                         when (playerUiStyle) {
-                          PlayerUiStyle.Minimal -> 48.dp
+                          PlayerUiStyle.Asta -> 44.dp
                         PlayerUiStyle.Glass -> 64.dp
                         PlayerUiStyle.Cinema -> 56.dp
                           PlayerUiStyle.Classic -> if (isPortrait) 56.dp else 64.dp
@@ -914,6 +917,17 @@ fun PlayerControls(
           val seekbarStyle by appearancePreferences.seekbarStyle.collectAsState()
           var wasPlayerAlreadyPaused by remember { mutableStateOf(false) }
 
+ Column {
+ if (playerUiStyle == PlayerUiStyle.Asta && !isPortrait) {
+ Text(
+ text = mediaTitle ?: "",
+ style = MaterialTheme.typography.titleLarge,
+ color = Color(0xFFF4F7FD),
+ maxLines = 2,
+ overflow = TextOverflow.Ellipsis,
+ modifier = Modifier.padding(bottom = 8.dp, start = 2.dp),
+ )
+ }
           SeekbarWithTimers(
             position = precisePosition,
             duration = if (preciseDuration > 0) preciseDuration else duration?.toFloat() ?: 0f,
@@ -950,6 +964,7 @@ fun PlayerControls(
             loopStart = abLoopA?.toFloat(),
             loopEnd = abLoopB?.toFloat(),
           )
+ }
         }
 
         AnimatedVisibility(

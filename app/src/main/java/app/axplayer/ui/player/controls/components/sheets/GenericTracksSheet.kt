@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.axplayer.R
 import app.axplayer.presentation.components.PlayerSheet
+import app.axplayer.presentation.components.PlayerSideSheet
 import app.axplayer.ui.player.TrackNode
 import app.axplayer.ui.theme.spacing
 import kotlinx.collections.immutable.ImmutableList
@@ -37,13 +38,14 @@ fun <T> GenericTracksSheet(
   modifier: Modifier = Modifier,
   lazyListState: LazyListState? = null,
   customMaxWidth: androidx.compose.ui.unit.Dp? = null,
+  sideSheet: Boolean = false,
   header: @Composable () -> Unit = {},
   track: @Composable (T) -> Unit = {},
   footer: @Composable () -> Unit = {},
 ) {
   val listState = lazyListState ?: rememberLazyListState()
   
-  PlayerSheet(onDismissRequest, customMaxWidth = customMaxWidth) {
+  val sheetContent: @Composable () -> Unit = {
     Column(modifier) {
       header()
       LazyColumn(state = listState) {
@@ -55,6 +57,11 @@ fun <T> GenericTracksSheet(
         }
       }
     }
+  }
+  if (sideSheet) {
+    PlayerSideSheet(onDismissRequest = onDismissRequest, content = sheetContent)
+  } else {
+    PlayerSheet(onDismissRequest = onDismissRequest, customMaxWidth = customMaxWidth, content = sheetContent)
   }
 }
 

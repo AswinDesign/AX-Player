@@ -52,7 +52,7 @@ import org.koin.compose.koinInject
 @Composable
 fun SubtitleSettingsColorsCard(modifier: Modifier = Modifier) {
   val preferences = koinInject<SubtitlesPreferences>()
-  var isExpanded by remember { mutableStateOf(true) }
+  var isExpanded by remember { mutableStateOf(false) }
   ExpandableCard(
     isExpanded = isExpanded,
     onExpand = { isExpanded = !isExpanded },
@@ -61,7 +61,7 @@ fun SubtitleSettingsColorsCard(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
       ) {
         Icon(Icons.Default.Palette, null)
-        Text(stringResource(R.string.player_sheets_sub_colors_card_title))
+        Text(stringResource(R.string.player_sheets_sub_colors_card_title), style = MaterialTheme.typography.bodyMedium)
       }
     },
     modifier = modifier.widthIn(max = CARDS_MAX_WIDTH),

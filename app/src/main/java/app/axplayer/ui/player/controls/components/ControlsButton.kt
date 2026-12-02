@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CatchingPokemon
 import androidx.compose.material3.Icon
@@ -50,17 +51,19 @@ fun ControlsButton(
 
   val clickEvent = LocalPlayerButtonsClickEvent.current
   val uiStyle = LocalPlayerUiStyle.current
-  val transparent = hideBackground || uiStyle == PlayerUiStyle.Minimal
+  val asta = uiStyle == PlayerUiStyle.Asta
+  val shape = if (asta) RoundedCornerShape(3.dp) else CircleShape
+  val transparent = hideBackground
   val background = when (uiStyle) {
+    PlayerUiStyle.Asta -> Color(0xFF0C1018).copy(alpha = 0.48f)
     PlayerUiStyle.Glass -> Color.White.copy(alpha = 0.10f)
     PlayerUiStyle.Cinema -> Color.Black.copy(alpha = 0.55f)
-    PlayerUiStyle.Minimal -> Color.Transparent
     PlayerUiStyle.Classic -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f)
   }
   Surface(
     modifier =
       modifier
-        .clip(CircleShape)
+        .clip(shape)
         .combinedClickable(
           onClick = {
             clickEvent()
@@ -70,7 +73,7 @@ fun ControlsButton(
           interactionSource = interactionSource,
           indication = ripple(),
         ),
-    shape = CircleShape,
+    shape = shape,
     color = if (transparent) Color.Transparent else background,
     contentColor = color ?: MaterialTheme.colorScheme.onSurface,
     tonalElevation = 0.dp,
@@ -82,6 +85,7 @@ fun ControlsButton(
         BorderStroke(
           1.dp,
           when (uiStyle) {
+            PlayerUiStyle.Asta -> Color.White.copy(alpha = 0.16f)
             PlayerUiStyle.Glass -> Color.White.copy(alpha = 0.18f)
             PlayerUiStyle.Cinema -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
             else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
@@ -96,10 +100,10 @@ fun ControlsButton(
       modifier =
         Modifier
           .padding(
-            horizontal = if (uiStyle == PlayerUiStyle.Minimal) 7.dp else MaterialTheme.spacing.small,
-            vertical = if (uiStyle == PlayerUiStyle.Minimal) 5.dp else MaterialTheme.spacing.small,
+            horizontal = if (asta) 7.dp else MaterialTheme.spacing.small,
+            vertical = if (asta) 7.dp else MaterialTheme.spacing.small,
           )
-          .size(if (uiStyle == PlayerUiStyle.Minimal) 18.dp else 20.dp),
+          .size(if (asta) 18.dp else 20.dp),
     )
   }
 }

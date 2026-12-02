@@ -16,11 +16,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,15 +35,18 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.axplayer.preferences.PlayerButton
+import app.axplayer.preferences.PlayerUiStyle
 import app.axplayer.ui.player.Panels
 import app.axplayer.ui.player.PlayerActivity
 import app.axplayer.ui.player.PlayerViewModel
 import app.axplayer.ui.player.Sheets
 import app.axplayer.ui.player.VideoAspect
 import app.axplayer.ui.player.controls.components.ControlsButton
+import app.axplayer.ui.player.theme.LocalPlayerUiStyle
 import app.axplayer.ui.theme.controlColor
 import app.axplayer.ui.theme.spacing
 import dev.vivvvek.seeker.Segment
+import `is`.xyz.mpv.MPVLib
 
 @Composable
 fun TopLeftPlayerControlsLandscape(
@@ -50,6 +58,7 @@ fun TopLeftPlayerControlsLandscape(
 ) {
   val playlistModeEnabled = viewModel.hasPlaylistSupport()
   val clickEvent = LocalPlayerButtonsClickEvent.current
+  val asta = LocalPlayerUiStyle.current == PlayerUiStyle.Asta
 
   Row(
     modifier = Modifier.width(IntrinsicSize.Max),
@@ -63,6 +72,7 @@ fun TopLeftPlayerControlsLandscape(
       modifier = Modifier.size(45.dp),
     )
 
+  if (!asta) {
     val titleInteractionSource = remember { MutableInteractionSource() }
 
     Box(
@@ -141,6 +151,7 @@ fun TopLeftPlayerControlsLandscape(
         }
       }
     }
+  }
   }
 }
 
@@ -258,6 +269,28 @@ fun BottomLeftPlayerControlsLandscape(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
   ) {
+    if (LocalPlayerUiStyle.current == PlayerUiStyle.Asta) {
+      val paused by MPVLib.propBoolean["pause"].collectAsState()
+      val playInteraction = remember { MutableInteractionSource() }
+      Box(
+        modifier = Modifier
+          .size(38.dp)
+          .clip(RoundedCornerShape(3.dp))
+          .clickable(
+            interactionSource = playInteraction,
+            indication = ripple(bounded = true),
+            onClick = { viewModel.pauseUnpause() },
+          ),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+          imageVector = if (paused == true) Icons.Default.PlayArrow else Icons.Default.Pause,
+          contentDescription = if (paused == true) "Play" else "Pause",
+          tint = Color(0xFFF4F7FD),
+          modifier = Modifier.size(22.dp),
+        )
+      }
+    }
     buttons.forEach { button ->
       RenderPlayerButton(
         button = button,

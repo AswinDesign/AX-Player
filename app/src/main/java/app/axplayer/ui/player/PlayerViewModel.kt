@@ -484,7 +484,8 @@ class PlayerViewModel(
 
         // Subtitles timed for another frame rate drift further behind the longer
         // you watch (twice as fast at 2x speed). Detect and correct that here.
-        applySubtitleTimingCorrection(uri, silent = silent)
+        // Automatic sub-speed fitting removed: a subtitle ending before the credits
+    // can look like a frame-rate mismatch and a wrong multiplier makes it worse.
 
         // Track external subtitle URI for persistence
         val uriString = uri.toString()
@@ -838,7 +839,17 @@ class PlayerViewModel(
 
   // ==================== Seeking ====================
 
-  fun seekBy(offset: Int) {
+  private fun reapplySubtitleTimingAfterSeek() {
+  viewModelScope.launch(Dispatchers.IO) {
+    delay(350)
+    val subDelay = MPVLib.getPropertyDouble("sub-delay") ?: 0.0
+    val subSpeed = MPVLib.getPropertyDouble("sub-speed") ?: 1.0
+    MPVLib.setPropertyDouble("sub-delay", subDelay)
+    MPVLib.setPropertyDouble("sub-speed", subSpeed)
+  }
+}
+
+fun seekBy(offset: Int) {
     coalesceSeek(offset)
   }
 
@@ -866,6 +877,7 @@ class PlayerViewModel(
       val shouldUsePreciseSeeking = playerPreferences.usePreciseSeeking.get() || maxDuration < 120
       val seekMode = if (shouldUsePreciseSeeking) "absolute+exact" else "absolute+keyframes"
       MPVLib.command("seek", clampedPosition.toString(), seekMode)
+    reapplySubtitleTimingAfterSeek()
     }
   }
 
@@ -885,11 +897,13 @@ class PlayerViewModel(
           if (duration > 0 && currentPos + toApply >= duration) {
               // If seeking past the end, force seek to 100% absolute to ensure EOF is triggered
               MPVLib.command("seek", "100", "absolute-percent+exact")
+      reapplySubtitleTimingAfterSeek()
           } else {
               // Use precise seeking for videos shorter than 2 minutes (120 seconds) or if preference is enabled
               val shouldUsePreciseSeeking = playerPreferences.usePreciseSeeking.get() || duration < 120
               val seekMode = if (shouldUsePreciseSeeking) "relative+exact" else "relative+keyframes"
               MPVLib.command("seek", toApply.toString(), seekMode)
+        reapplySubtitleTimingAfterSeek()
           }
         }
       }

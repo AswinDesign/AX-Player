@@ -55,7 +55,7 @@ fun TopPlayerControlsPortrait(
   val playlistModeEnabled = viewModel.hasPlaylistSupport()
   val clickEvent = LocalPlayerButtonsClickEvent.current
   val uiStyle = LocalPlayerUiStyle.current
-  val transparent = hideBackground || uiStyle == PlayerUiStyle.Minimal
+  val transparent = hideBackground
 
   Column {
     Row(
@@ -222,7 +222,7 @@ fun BottomPlayerControlsPortrait(
           playbackSpeed = playbackSpeed,
           buttonSize =
             when (uiStyle) {
-              PlayerUiStyle.Minimal -> 34.dp
+              PlayerUiStyle.Asta -> 36.dp
               PlayerUiStyle.Glass -> 42.dp
               PlayerUiStyle.Cinema -> 46.dp
               PlayerUiStyle.Classic -> 40.dp

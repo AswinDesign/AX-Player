@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -56,7 +58,7 @@ import app.axplayer.domain.subtitles.OnlineSubtitle
 import app.axplayer.domain.subtitles.OnlineSubtitleRepository
 import app.axplayer.preferences.SubtitlesPreferences
 import app.axplayer.preferences.preference.collectAsState
-import app.axplayer.presentation.components.PlayerSheet
+import app.axplayer.presentation.components.PlayerSideSheet
 import app.axplayer.ui.theme.spacing
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -170,57 +172,75 @@ fun OnlineSubtitleSheet(
     if (onlineSearchEnabled && query.isNotBlank()) searchTitles()
   }
 
-  PlayerSheet(onDismissRequest = onDismissRequest, customMaxWidth = 560.dp) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium)) {
+  PlayerSideSheet(onDismissRequest = onDismissRequest) {
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = MaterialTheme.spacing.medium)) {
       Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = MaterialTheme.spacing.small),
+        modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.small, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         if (selectedTitle != null) {
-          IconButton(onClick = { selectedTitle = null }) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.online_sub_back))
+          IconButton(onClick = { selectedTitle = null }, modifier = Modifier.size(36.dp)) {
+            Icon(
+              Icons.AutoMirrored.Filled.ArrowBack,
+              contentDescription = stringResource(R.string.online_sub_back),
+              modifier = Modifier.size(20.dp),
+            )
           }
         } else {
-          Icon(Icons.Default.Subtitles, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-          Spacer(Modifier.width(MaterialTheme.spacing.small))
+          Icon(Icons.Default.Subtitles, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+          Spacer(Modifier.width(6.dp))
         }
         Text(
           text = selectedTitle?.displayTitle() ?: stringResource(R.string.online_sub_sheet_title),
-          style = MaterialTheme.typography.titleMedium,
+          style = MaterialTheme.typography.bodyLarge,
           fontWeight = FontWeight.SemiBold,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
           modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = onDismissRequest) {
-          Icon(Icons.Default.Close, contentDescription = stringResource(R.string.online_sub_close))
+        IconButton(onClick = onDismissRequest, modifier = Modifier.size(36.dp)) {
+          Icon(
+            Icons.Default.Close,
+            contentDescription = stringResource(R.string.online_sub_close),
+            modifier = Modifier.size(20.dp),
+          )
         }
       }
 
       if (selectedTitle == null) {
-        OutlinedTextField(
-          value = query,
-          onValueChange = { query = it },
-          modifier = Modifier.fillMaxWidth(),
-          singleLine = true,
-          label = { Text(stringResource(R.string.online_sub_search_hint)) },
-          leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-          trailingIcon = {
-            if (query.isNotEmpty()) {
-              IconButton(onClick = { query = "" }) {
-                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.online_sub_clear))
-              }
-            }
-          },
-          keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-          keyboardActions = KeyboardActions(onSearch = { searchTitles() }),
-        )
         Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.End,
+          modifier = Modifier.fillMaxWidth().padding(bottom = MaterialTheme.spacing.extraSmall),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-          TextButton(onClick = { searchTitles() }, enabled = !searchingTitles) {
-            Text(stringResource(R.string.online_sub_search_action))
+          OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.weight(1f),
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodySmall,
+            label = { Text(stringResource(R.string.online_sub_search_hint), style = MaterialTheme.typography.bodySmall) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+            trailingIcon = {
+              if (query.isNotEmpty()) {
+                IconButton(onClick = { query = "" }, modifier = Modifier.size(32.dp)) {
+                  Icon(
+                    Icons.Default.Close,
+                    contentDescription = stringResource(R.string.online_sub_clear),
+                    modifier = Modifier.size(16.dp),
+                  )
+                }
+              }
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { searchTitles() }),
+          )
+          FilledTonalIconButton(
+            onClick = { searchTitles() },
+            enabled = !searchingTitles,
+            modifier = Modifier.size(40.dp),
+          ) {
+            Icon(Icons.Default.Search, contentDescription = stringResource(R.string.online_sub_search_action), modifier = Modifier.size(18.dp))
           }
         }
       }
@@ -291,7 +311,7 @@ fun OnlineSubtitleSheet(
             val message = stringResource(R.string.online_sub_no_subtitles)
             EmptyState(message)
           } else {
-            LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 380.dp)) {
+            LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
               items(ranked, key = { it.id + it.url }) { subtitle ->
                 SubtitleRow(
                   subtitle = subtitle,
@@ -318,7 +338,7 @@ fun OnlineSubtitleSheet(
               color = MaterialTheme.colorScheme.primary,
               modifier = Modifier.padding(vertical = MaterialTheme.spacing.extraSmall),
             )
-            LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 380.dp)) {
+            LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
               items(titles, key = { it.imdbId + it.type }) { title ->
                 TitleRow(title = title, onClick = { loadSubtitles(title) })
               }
@@ -359,14 +379,14 @@ private fun LanguageFilterRow(
       FilterChip(
         selected = selected == null,
         onClick = { onSelect(null) },
-        label = { Text(stringResource(R.string.online_sub_all_languages)) },
+        label = { Text(stringResource(R.string.online_sub_all_languages), style = MaterialTheme.typography.labelSmall) },
       )
     }
     items(languages, key = { it.first }) { language ->
       FilterChip(
         selected = selected == language.first,
         onClick = { onSelect(language.first) },
-        label = { Text(language.second) },
+        label = { Text(language.second, style = MaterialTheme.typography.labelSmall) },
       )
     }
   }
@@ -385,7 +405,7 @@ private fun TitleRow(
       Column(modifier = Modifier.weight(1f)) {
         Text(
           text = title.displayTitle(),
-          style = MaterialTheme.typography.bodyLarge,
+          style = MaterialTheme.typography.bodyMedium,
           maxLines = 2,
           overflow = TextOverflow.Ellipsis,
         )
@@ -421,7 +441,7 @@ private fun SubtitleRow(
       Column(modifier = Modifier.weight(1f)) {
         Text(
           text = subtitle.fileName,
-          style = MaterialTheme.typography.bodyMedium,
+          style = MaterialTheme.typography.bodySmall,
           maxLines = 2,
           overflow = TextOverflow.Ellipsis,
         )
@@ -436,7 +456,7 @@ private fun SubtitleRow(
               append(" - HI")
             }
           },
-          style = MaterialTheme.typography.bodySmall,
+          style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (isFileMatch) {

@@ -3,6 +3,7 @@ package app.axplayer.ui.player.controls.components.panels
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -10,13 +11,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
@@ -31,6 +35,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,13 +48,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import app.axplayer.R
 import app.axplayer.preferences.SubtitlesPreferences
 import app.axplayer.presentation.components.OutlinedNumericChooser
+import app.axplayer.presentation.components.RepeatingIconButton
 import app.axplayer.ui.player.controls.CARDS_MAX_WIDTH
 import app.axplayer.ui.player.controls.panelCardsColors
 import app.axplayer.ui.theme.spacing
@@ -64,8 +72,6 @@ fun SubtitleDelayPanel(
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val preferences = koinInject<SubtitlesPreferences>()
-
   DraggablePanel(
     modifier = modifier,
     header = {
@@ -77,59 +83,135 @@ fun SubtitleDelayPanel(
     val speed by MPVLib.propDouble["sub-speed"].collectAsState()
     val speedFloat by remember { derivedStateOf { (speed ?: 1.0).toFloat() } }
     
-    // We unwrap the card content here because DraggablePanel already provides the card
-    SubtitleDelayCardContent(
+    CompactSubtitleDelayContent(
       delay = delayFloat,
       onDelayChange = {
         MPVLib.setPropertyDouble("sub-delay", it.toDouble())
       },
       speed = speedFloat,
       onSpeedChange = { MPVLib.setPropertyDouble("sub-speed", it.toDouble()) },
-      onApply = {
-        // Only the delay is a safe global default. A subtitle speed multiplier is
-        // a per-file frame rate correction; persisting it makes every later
-        // subtitle drift behind the picture.
-        preferences.defaultSubDelay.set((delayFloat * 1000).roundToInt())
-      },
       onReset = {
-        MPVLib.setPropertyDouble("sub-delay", preferences.defaultSubDelay.get() / 1000.0)
+        MPVLib.setPropertyDouble("sub-delay", 0.0)
         MPVLib.setPropertyDouble("sub-speed", 1.0)
       },
     )
   }
 }
 
-// Extracted content to avoid nested cards since DraggablePanel has a Card
 @Composable
-private fun SubtitleDelayCardContent(
+private fun CompactSubtitleDelayContent(
   delay: Float,
   onDelayChange: (Float) -> Unit,
   speed: Float,
   onSpeedChange: (Float) -> Unit,
-  onApply: () -> Unit,
   onReset: () -> Unit,
 ) {
-    DelayCardContent(
-      delay = delay,
-      onDelayChange = onDelayChange,
-      onApply = onApply,
-      onReset = onReset,
-      delayType = DelayType.Subtitle,
-      previewSubtitle = true,
-      extraSettings = {
-        OutlinedNumericChooser(
-          label = { Text(stringResource(R.string.player_sheets_sub_delay_card_speed)) },
-          value = speed,
-          onChange = onSpeedChange,
-          max = 10f,
-          step = 0.01f,
-          min = 0.1f,
-          increaseIcon = Icons.Filled.Add,
-          decreaseIcon = Icons.Filled.Remove,
-          valueFormatter = { "%.2f".format(it) }
-        )
-      }
+  Column(
+    modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.extraSmall),
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    CompactStepper(
+      label = stringResource(R.string.player_sheets_sub_delay_card_delay),
+      value = if (delay >= 0f) "+%.1f s".format(delay) else "%.1f s".format(delay),
+      onDecrease = { onDelayChange(delay - 0.1f) },
+      onIncrease = { onDelayChange(delay + 0.1f) },
     )
+    CompactStepper(
+      label = stringResource(R.string.player_sheets_sub_delay_card_speed),
+      value = "%.2f×".format(speed),
+      onDecrease = { onSpeedChange((speed - 0.01f).coerceAtLeast(0.1f)) },
+      onIncrease = { onSpeedChange((speed + 0.01f).coerceAtMost(10f)) },
+    )
+    Row(
+      modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 2.dp),
+      horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+      listOf(-1f, -0.5f, -0.1f, 0.1f, 0.5f, 1f).forEach { step ->
+        Surface(
+          onClick = { onDelayChange(delay + step) },
+          shape = CircleShape,
+          color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+          Text(
+            text = if (step > 0) "+%.1fs".format(step) else "%.1fs".format(step),
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+          )
+        }
+      }
+    }
+    var holding by remember { mutableStateOf(false) }
+    LaunchedEffect(holding) {
+      while (holding) {
+        val current = MPVLib.getPropertyDouble("sub-delay") ?: 0.0
+        MPVLib.setPropertyDouble("sub-delay", current + 0.03)
+        kotlinx.coroutines.delay(60)
+      }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+      Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.weight(1f).height(36.dp).pointerInput(Unit) {
+          detectTapGestures(
+            onPress = {
+              holding = true
+              tryAwaitRelease()
+              holding = false
+            },
+          )
+        },
+      ) {
+        Row(
+          modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.Center,
+        ) {
+          Icon(Icons.AutoMirrored.Filled.VolumeUp, null, modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onPrimary)
+          Spacer(Modifier.size(5.dp))
+          Text(
+            stringResource(R.string.player_sheets_sub_delay_subtitle_voice_heard),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onPrimary,
+          )
+        }
+      }
+      IconButton(onClick = onReset, modifier = Modifier.size(36.dp)) {
+        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.generic_reset), modifier = Modifier.size(18.dp))
+      }
+    }
+    Text(
+      text = stringResource(R.string.player_sheets_sub_sync_hint),
+      style = MaterialTheme.typography.labelSmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(
+      text = stringResource(R.string.player_sheets_sub_sync_hint_drift),
+      style = MaterialTheme.typography.labelSmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+    )
+  }
+}
+
+@Composable
+private fun CompactStepper(
+  label: String,
+  value: String,
+  onDecrease: () -> Unit,
+  onIncrease: () -> Unit,
+) {
+  Row(modifier = Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
+    Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+    Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+    Spacer(Modifier.size(6.dp))
+    RepeatingIconButton(onClick = onDecrease, modifier = Modifier.size(30.dp)) {
+      Icon(Icons.Default.Remove, null, modifier = Modifier.size(16.dp))
+    }
+    Spacer(Modifier.size(4.dp))
+    RepeatingIconButton(onClick = onIncrease, modifier = Modifier.size(30.dp)) {
+      Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp))
+    }
+  }
 }
 
 @Suppress("LambdaParameterInRestartableEffect") 
@@ -141,25 +223,13 @@ fun DelayCardContent( // Renamed from DelayCard and removed the Card wrapper
   onReset: () -> Unit,
   delayType: DelayType,
   extraSettings: @Composable ColumnScope.() -> Unit = {},
-  previewSubtitle: Boolean = false,
 ) {
     // Note: verticalScroll is now handled by DraggablePanel
     Column(
        Modifier.padding(MaterialTheme.spacing.medium),
        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
     ) {
-       if (previewSubtitle) {
-         val liveText by MPVLib.propString["sub-text"].collectAsState()
-         if (!liveText.isNullOrBlank()) {
-           Text(
-             text = liveText.orEmpty(),
-             style = MaterialTheme.typography.bodyMedium,
-             color = MaterialTheme.colorScheme.primary,
-             maxLines = 2,
-             overflow = TextOverflow.Ellipsis,
-           )
-         }
-       }
+
        // Whole-second jumps first: a subtitle from another release is usually off by
        // seconds, not tenths.
        Row(

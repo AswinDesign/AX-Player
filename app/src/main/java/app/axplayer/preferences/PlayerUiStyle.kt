@@ -2,7 +2,7 @@ package app.axplayer.preferences
 
 enum class PlayerUiStyle(val title: String) {
   Classic("Classic"),
-  Minimal("Minimal"),
+  Asta("Asta"),
   Glass("Glass"),
   Cinema("Cinema"),
 }

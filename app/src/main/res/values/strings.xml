@@ -15,7 +15,7 @@
   <string name="pref_appearance_player_style">Control style</string>
   <string name="pref_appearance_player_style_summary">Changes the player bars, icons, seekbar and in-player dialogs.</string>
   <string name="pref_appearance_player_style_classic">Original AX layout: rounded translucent controls with the app accent.</string>
-  <string name="pref_appearance_player_style_minimal">Flat monochrome icons, no button backgrounds, thin seekbar.</string>
+  <string name="pref_appearance_player_style_asta">Asta Player: near-black surfaces, electric blue accent, square tools and a thin timeline.</string>
   <string name="pref_appearance_player_style_glass">Frosted pill bars with cyan/violet accents and rounder dialogs.</string>
   <string name="pref_appearance_player_style_cinema">Warm amber highlights, heavier bottom scrim and larger transport buttons.</string>
   <string name="pref_appearance_darkmode_system">System</string>
@@ -344,6 +344,14 @@
   <string name="player_sheets_chapter_title_substitute_subtitle" translatable="false">Subtitle #%d</string>
   <string name="player_sheets_chapter_title_substitute_audio" translatable="false">Audio #%d</string>
   <string name="player_sheets_subtitles_settings_title">Subtitles settings</string>
+  <string name="player_sheets_subtitles_title">Subtitles</string>
+  <string name="player_sheets_subtitles_add_file">Add file</string>
+  <string name="player_sheets_subtitles_search">Search online</string>
+  <string name="player_sheets_subtitles_sync">Sync</string>
+  <string name="player_sheets_subtitles_style">Style</string>
+  <string name="player_sheets_subtitles_none">No subtitle tracks in this video yet.</string>
+  <string name="player_sheets_sub_sync_hint">Hold “Voice heard” while the voice is ahead of the text.</string>
+  <string name="player_sheets_sub_sync_hint_drift">Delay fixes a constant offset. Speed fixes subtitles that drift further over time.</string>
   <string name="player_sheets_subtitles_color_text">Text</string>
   <string name="player_sheets_subtitles_color_border">Border</string>
   <string name="player_sheets_subtitles_color_background">Background</string>

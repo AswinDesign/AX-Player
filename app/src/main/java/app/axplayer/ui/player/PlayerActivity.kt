@@ -2268,10 +2268,10 @@ class PlayerActivity :
    */
   private fun applyDefaultSettings(state: PlaybackStateEntity?) {
     if (state == null) {
-      // Never inherit a stored multiplier here; see applySubtitleTimingCorrection.
+      // Each file starts with neutral subtitle timing; sync is set explicitly
+      // from the delay panel. Stored defaults from older builds are ignored.
       MPVLib.setPropertyDouble("sub-speed", DEFAULT_SUB_SPEED)
-      val defaultSubDelay = subtitlesPreferences.defaultSubDelay.get() / 1000.0
-      MPVLib.setPropertyDouble("sub-delay", defaultSubDelay)
+      MPVLib.setPropertyDouble("sub-delay", 0.0)
     }
   }
 
