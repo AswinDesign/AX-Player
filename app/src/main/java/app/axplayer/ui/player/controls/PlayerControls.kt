@@ -452,7 +452,7 @@ fun PlayerControls(
               )
               .constrainAs(playerUpdates) {
                 linkTo(parent.start, parent.end)
-                top.linkTo(parent.top, if (isPortrait) 104.dp else 64.dp)
+                top.linkTo(parent.top, if (isPortrait) 72.dp else 64.dp)
               },
         ) {
           when (currentPlayerUpdate) {
@@ -617,12 +617,10 @@ fun PlayerControls(
             Modifier.constrainAs(playerPauseButton) {
               end.linkTo(parent.absoluteRight)
               start.linkTo(parent.absoluteLeft)
-              if (isPortrait) {
-                bottom.linkTo(bottomRightControls.top, spacing.large)
-              } else {
-                top.linkTo(parent.top)
-                bottom.linkTo(parent.bottom)
-              }
+              // Centre the play button in both orientations so the portrait layout
+              // does not stack it on top of the seekbar.
+              top.linkTo(parent.top)
+              bottom.linkTo(parent.bottom)
             },
         ) {
           val showLoadingCircle by playerPreferences.showLoadingCircle.collectAsState()
@@ -632,7 +630,7 @@ fun PlayerControls(
           when {
             pausedForCache == true && showLoadingCircle -> {
               LoadingIndicator(
-                modifier = Modifier.size(96.dp),
+                modifier = Modifier.size(if (isPortrait) 72.dp else 96.dp),
               )
             }
 
@@ -707,7 +705,7 @@ fun PlayerControls(
                   Surface(
                     modifier =
                       Modifier
-                        .size(64.dp)
+                        .size(if (isPortrait) 56.dp else 64.dp)
                         .clip(CircleShape)
                         .clickable(interaction, ripple(), onClick = {
                           resetControlsTimestamp = System.currentTimeMillis()
@@ -806,7 +804,7 @@ fun PlayerControls(
                 Surface(
                   modifier =
                     Modifier
-                      .size(64.dp)
+                      .size(if (isPortrait) 56.dp else 64.dp)
                       .clip(CircleShape)
                       .clickable(interaction, ripple(), onClick = {
                         resetControlsTimestamp = System.currentTimeMillis()
@@ -881,7 +879,7 @@ fun PlayerControls(
               )
               .constrainAs(seekbar) {
                 if (isPortrait) {
-                  bottom.linkTo(playerPauseButton.top, spacing.small)
+                  bottom.linkTo(bottomRightControls.top, spacing.medium)
                 } else {
                   bottom.linkTo(parent.bottom, spacing.small)
                 }
@@ -968,7 +966,7 @@ fun PlayerControls(
                 }
               )
               .constrainAs(topLeftControls) {
-                top.linkTo(parent.top, if (isPortrait) spacing.extraLarge else spacing.small)
+                top.linkTo(parent.top, if (isPortrait) spacing.medium else spacing.small)
                 start.linkTo(parent.start, spacing.large)
                 if (isPortrait) {
                   width = Dimension.fillToConstraints
@@ -1089,8 +1087,8 @@ fun PlayerControls(
               )
               .constrainAs(bottomRightControls) {
                 if (isPortrait) {
-                  bottom.linkTo(parent.bottom, spacing.extraLarge)
-                  start.linkTo(parent.start, spacing.large)
+                  bottom.linkTo(parent.bottom, spacing.medium)
+                  start.linkTo(parent.start, spacing.medium)
                   end.linkTo(parent.end, spacing.large)
                   width = Dimension.fillToConstraints
                 } else {

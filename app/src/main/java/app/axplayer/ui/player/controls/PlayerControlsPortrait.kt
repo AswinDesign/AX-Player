@@ -166,7 +166,7 @@ fun BottomPlayerControlsPortrait(
   Row(
     modifier = Modifier
       .fillMaxWidth()
-      .padding(bottom = MaterialTheme.spacing.large)
+      .padding(bottom = MaterialTheme.spacing.extraSmall)
       .horizontalScroll(rememberScrollState()),
     horizontalArrangement = Arrangement.Center,
     verticalAlignment = Alignment.CenterVertically,
@@ -190,7 +190,7 @@ fun BottomPlayerControlsPortrait(
           activity = activity,
           decoder = decoder,
           playbackSpeed = playbackSpeed,
-          buttonSize = 48.dp,
+          buttonSize = 40.dp,
         )
       }
     }

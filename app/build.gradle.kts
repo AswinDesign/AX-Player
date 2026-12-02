@@ -18,8 +18,8 @@ android {
     applicationId = "app.axplayer"
     minSdk = 26
     targetSdk = 36
-    versionCode = 15
-    versionName = "3.2"
+    versionCode = 16
+    versionName = "3.3"
 
     vectorDrawables {
       useSupportLibrary = true
