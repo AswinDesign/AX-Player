@@ -87,7 +87,7 @@ class UpdateManager(
         }
         
         val release = getLatestRelease("https://api.github.com/repos/AswinDesign/AX-Player/releases/latest")
-        val currentVersion = BuildConfig.VERSION_NAME.replace("-dev", "")
+        val currentVersion = BuildConfig.VERSION_NAME.substringBefore("-")
         val remoteVersion = release.tagName.removePrefix("v")
         val prefs = context.getSharedPreferences("axplayer_prefs", Context.MODE_PRIVATE)
         val ignoredVersion = prefs.getString("ignored_version", null)
@@ -269,7 +269,7 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
 
     private val prefs = application.getSharedPreferences("axplayer_prefs", Context.MODE_PRIVATE)
     private val _isAutoUpdateEnabled = MutableStateFlow(
-        if (BuildConfig.ENABLE_UPDATE_FEATURE) prefs.getBoolean("auto_update", false) else false
+        if (BuildConfig.ENABLE_UPDATE_FEATURE) prefs.getBoolean("auto_update", true) else false
     )
     val isAutoUpdateEnabled: StateFlow<Boolean> = _isAutoUpdateEnabled.asStateFlow()
 
