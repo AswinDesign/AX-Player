@@ -38,6 +38,8 @@ data class OnlineSubtitle(
   val releaseName: String,
   val format: String,
   val hearingImpaired: Boolean,
+  val releaseGroup: String = "",
+  val fps: Double? = null,
 )
 
 /**
@@ -232,6 +234,7 @@ object OnlineSubtitleRepository {
       val fileName = entry.optString("subtitleFileName")
       val releaseName = entry.optString("movieReleaseName")
       val format = entry.optString("releaseFormat")
+      val fpsMilli = entry.optDouble("fpsMilli", 0.0)
       subtitles.add(
         OnlineSubtitle(
           id = entry.optString("id").ifBlank { url },
@@ -242,6 +245,8 @@ object OnlineSubtitleRepository {
           releaseName = releaseName,
           format = format,
           hearingImpaired = looksHearingImpaired(fileName + " " + releaseName),
+          releaseGroup = entry.optString("releaseGroup"),
+          fps = if (fpsMilli > 1000.0) fpsMilli / 1000.0 else null,
         ),
       )
     }
@@ -249,6 +254,46 @@ object OnlineSubtitleRepository {
       compareBy({ it.languageName }, { -formatRank(it.format) }, { it.fileName.lowercase() }),
     )
   }
+
+  /**
+   * How closely a subtitle's file name/release group matches the video being played.
+   * Shared release tags (resolution, codec, group, episode) are the best predictor that
+   * the subtitle's timing came from the same cut of the film.
+   */
+  fun matchScore(
+    videoName: String,
+    subtitle: OnlineSubtitle,
+  ): Int {
+    val video = tokens(videoName)
+    val candidate = tokens(subtitle.fileName + " " + subtitle.releaseGroup)
+    var score = video.intersect(candidate).size
+    val videoEpisode = detectEpisode(videoName)
+    val subtitleEpisode = detectEpisode(subtitle.fileName)
+    if (videoEpisode != null && videoEpisode == subtitleEpisode) score += 5
+    if (subtitle.releaseGroup.isNotBlank() && videoName.lowercase().contains(subtitle.releaseGroup.lowercase())) {
+      score += 3
+    }
+    return score
+  }
+
+  private val noiseTokens =
+    setOf(
+      "the", "and", "for", "with", "from", "this", "that", "srt", "sub", "subs",
+      "eng", "english", "multi", "web", "webrip", "webdl", "dl", "bluray", "brrip",
+      "hdtv", "hdrip", "dvdrip", "remux", "proper", "repack", "extended", "uncut",
+      "x264", "x265", "h264", "h265", "hevc", "avc", "aac", "ac3", "dts", "truehd",
+      "atmos", "hdr", "hdr10", "dv", "10bit", "8bit", "1080p", "720p", "2160p",
+      "480p", "4k", "uhd", "pal", "ntsc", "sdr",
+    )
+
+  private val episodeToken = Regex("^s[0-9]{1,2}e[0-9]{1,3}$")
+
+  private fun tokens(text: String): Set<String> =
+    Regex("[a-z0-9]+")
+      .findAll(text.substringAfterLast('/').lowercase())
+      .map { it.value }
+      .filter { it.length >= 3 && it !in noiseTokens && !episodeToken.matches(it) }
+      .toSet()
 
   suspend fun download(url: String): ByteArray = withContext(Dispatchers.IO) {
     val request = Request.Builder().url(url).header("User-Agent", "AX Player").build()

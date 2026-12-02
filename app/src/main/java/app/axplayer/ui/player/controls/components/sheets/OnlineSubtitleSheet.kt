@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -248,16 +250,54 @@ fun OnlineSubtitleSheet(
             onSelect = { languageFilter = it },
           )
           val visible = if (languageFilter == null) subtitles else subtitles.filter { it.languageCode == languageFilter }
+          // Rank by how closely the release name matches the file being played, so a
+          // subtitle from the same cut (and therefore the same timing) surfaces first.
+          val ranked = remember(visible, mediaTitle) {
+            visible.sortedByDescending { OnlineSubtitleRepository.matchScore(mediaTitle, it) }
+          }
+          val bestMatch =
+            ranked
+              .firstOrNull()
+              ?.takeIf { OnlineSubtitleRepository.matchScore(mediaTitle, it) >= 3 }
+          if (bestMatch != null) {
+            Card(
+              colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
+              modifier = Modifier.fillMaxWidth().padding(bottom = MaterialTheme.spacing.extraSmall),
+            ) {
+              Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.extraSmall),
+                verticalAlignment = Alignment.CenterVertically,
+              ) {
+                Column(modifier = Modifier.weight(1f)) {
+                  Text(
+                    text = stringResource(R.string.online_sub_best_match),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                  )
+                  Text(
+                    text = bestMatch.fileName,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                }
+                TextButton(onClick = { downloadSubtitle(bestMatch) }, enabled = downloadingId == null) {
+                  Text(stringResource(R.string.online_sub_use))
+                }
+              }
+            }
+          }
           if (visible.isEmpty()) {
             val message = stringResource(R.string.online_sub_no_subtitles)
             EmptyState(message)
           } else {
             LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 380.dp)) {
-              items(visible, key = { it.id + it.url }) { subtitle ->
+              items(ranked, key = { it.id + it.url }) { subtitle ->
                 SubtitleRow(
                   subtitle = subtitle,
                   isDownloading = downloadingId == subtitle.id,
                   enabled = downloadingId == null,
+                  isFileMatch = OnlineSubtitleRepository.matchScore(mediaTitle, subtitle) >= 3,
                   onClick = { downloadSubtitle(subtitle) },
                 )
               }
@@ -370,6 +410,7 @@ private fun SubtitleRow(
   subtitle: OnlineSubtitle,
   isDownloading: Boolean,
   enabled: Boolean,
+  isFileMatch: Boolean,
   onClick: () -> Unit,
 ) {
   Column {
@@ -398,6 +439,13 @@ private fun SubtitleRow(
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (isFileMatch) {
+          Text(
+            text = stringResource(R.string.online_sub_file_match),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+          )
+        }
       }
       if (isDownloading) {
         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)

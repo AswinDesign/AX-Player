@@ -313,6 +313,9 @@
   <string name="online_sub_pick_title">Pick the matching title</string>
   <string name="online_sub_no_results">No matching title found. Try a different search.</string>
   <string name="online_sub_no_subtitles">No subtitles available for this title.</string>
+  <string name="online_sub_best_match">Best match for your file</string>
+  <string name="online_sub_use">Use</string>
+  <string name="online_sub_file_match">Matches your file</string>
   <string name="online_sub_all_languages">All</string>
   <string name="online_sub_movie">Movie</string>
   <string name="online_sub_series">Series</string>

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
@@ -42,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import app.axplayer.R
@@ -112,6 +115,7 @@ private fun SubtitleDelayCardContent(
       onApply = onApply,
       onReset = onReset,
       delayType = DelayType.Subtitle,
+      previewSubtitle = true,
       extraSettings = {
         OutlinedNumericChooser(
           label = { Text(stringResource(R.string.player_sheets_sub_delay_card_speed)) },
@@ -137,12 +141,38 @@ fun DelayCardContent( // Renamed from DelayCard and removed the Card wrapper
   onReset: () -> Unit,
   delayType: DelayType,
   extraSettings: @Composable ColumnScope.() -> Unit = {},
+  previewSubtitle: Boolean = false,
 ) {
     // Note: verticalScroll is now handled by DraggablePanel
     Column(
        Modifier.padding(MaterialTheme.spacing.medium),
        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
     ) {
+       if (previewSubtitle) {
+         val liveText by MPVLib.propString["sub-text"].collectAsState()
+         if (!liveText.isNullOrBlank()) {
+           Text(
+             text = liveText.orEmpty(),
+             style = MaterialTheme.typography.bodyMedium,
+             color = MaterialTheme.colorScheme.primary,
+             maxLines = 2,
+             overflow = TextOverflow.Ellipsis,
+           )
+         }
+       }
+       // Whole-second jumps first: a subtitle from another release is usually off by
+       // seconds, not tenths.
+       Row(
+         modifier = Modifier.horizontalScroll(rememberScrollState()),
+         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
+       ) {
+         listOf(-1f, -0.5f, -0.1f, 0.1f, 0.5f, 1f).forEach { step ->
+           AssistChip(
+             onClick = { onDelayChange(delay + step) },
+             label = { Text(text = if (step > 0) "+%.1fs".format(step) else "%.1fs".format(step)) },
+           )
+         }
+       }
        OutlinedNumericChooser(
          label = { Text(stringResource(R.string.player_sheets_sub_delay_card_delay)) },
          value = delay,
