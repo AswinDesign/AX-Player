@@ -106,7 +106,9 @@ import app.axplayer.ui.player.Sheets
 import app.axplayer.ui.player.VideoAspect
 import app.axplayer.ui.player.controls.components.BrightnessSlider
 import app.axplayer.ui.player.controls.components.CompactSpeedIndicator
+import app.axplayer.preferences.PlayerUiStyle
 import app.axplayer.ui.player.controls.components.ControlsButton
+import app.axplayer.ui.player.theme.LocalPlayerUiStyle
 import app.axplayer.ui.player.controls.components.MultipleSpeedPlayerUpdate
 import app.axplayer.ui.player.controls.components.SeekPlayerUpdate
 import app.axplayer.ui.player.controls.components.SeekbarWithTimers
@@ -278,6 +280,7 @@ fun PlayerControls(
       val isPortrait by remember(configuration) {
         derivedStateOf { configuration.orientation == ORIENTATION_PORTRAIT }
       }
+      val playerUiStyle = LocalPlayerUiStyle.current
 
       ConstraintLayout(
         modifier =
@@ -630,7 +633,15 @@ fun PlayerControls(
           when {
             pausedForCache == true && showLoadingCircle -> {
               LoadingIndicator(
-                modifier = Modifier.size(if (isPortrait) 72.dp else 96.dp),
+                modifier =
+                  Modifier.size(
+                    when (playerUiStyle) {
+                      PlayerUiStyle.Minimal -> 56.dp
+                      PlayerUiStyle.Glass -> 80.dp
+                      PlayerUiStyle.Cinema -> 72.dp
+                      PlayerUiStyle.Classic -> if (isPortrait) 72.dp else 96.dp
+                    },
+                  ),
               )
             }
 
@@ -705,7 +716,12 @@ fun PlayerControls(
                   Surface(
                     modifier =
                       Modifier
-                        .size(if (isPortrait) 56.dp else 64.dp)
+                        .size(when (playerUiStyle) {
+                          PlayerUiStyle.Minimal -> 48.dp
+                          PlayerUiStyle.Glass -> 64.dp
+                          PlayerUiStyle.Cinema -> 56.dp
+                          PlayerUiStyle.Classic -> if (isPortrait) 56.dp else 64.dp
+                        })
                         .clip(CircleShape)
                         .clickable(interaction, ripple(), onClick = {
                           resetControlsTimestamp = System.currentTimeMillis()
@@ -804,7 +820,14 @@ fun PlayerControls(
                 Surface(
                   modifier =
                     Modifier
-                      .size(if (isPortrait) 56.dp else 64.dp)
+                      .size(
+                        when (playerUiStyle) {
+                          PlayerUiStyle.Minimal -> 48.dp
+                        PlayerUiStyle.Glass -> 64.dp
+                        PlayerUiStyle.Cinema -> 56.dp
+                          PlayerUiStyle.Classic -> if (isPortrait) 56.dp else 64.dp
+                        },
+                      )
                       .clip(CircleShape)
                       .clickable(interaction, ripple(), onClick = {
                         resetControlsTimestamp = System.currentTimeMillis()

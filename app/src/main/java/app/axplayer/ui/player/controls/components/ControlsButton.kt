@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.axplayer.preferences.AppearancePreferences
+import app.axplayer.preferences.PlayerUiStyle
+import app.axplayer.ui.player.theme.LocalPlayerUiStyle
 import app.axplayer.preferences.preference.collectAsState
 import app.axplayer.ui.player.controls.LocalPlayerButtonsClickEvent
 import app.axplayer.ui.theme.spacing
@@ -47,6 +49,14 @@ fun ControlsButton(
   val hideBackground by appearancePreferences.hidePlayerButtonsBackground.collectAsState()
 
   val clickEvent = LocalPlayerButtonsClickEvent.current
+  val uiStyle = LocalPlayerUiStyle.current
+  val transparent = hideBackground || uiStyle == PlayerUiStyle.Minimal
+  val background = when (uiStyle) {
+    PlayerUiStyle.Glass -> Color.White.copy(alpha = 0.10f)
+    PlayerUiStyle.Cinema -> Color.Black.copy(alpha = 0.55f)
+    PlayerUiStyle.Minimal -> Color.Transparent
+    PlayerUiStyle.Classic -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f)
+  }
   Surface(
     modifier =
       modifier
@@ -61,17 +71,21 @@ fun ControlsButton(
           indication = ripple(),
         ),
     shape = CircleShape,
-    color = if (hideBackground) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
+    color = if (transparent) Color.Transparent else background,
     contentColor = color ?: MaterialTheme.colorScheme.onSurface,
     tonalElevation = 0.dp,
     shadowElevation = 0.dp,
     border =
-      if (hideBackground) {
+      if (transparent) {
         null
       } else {
         BorderStroke(
           1.dp,
-          MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+          when (uiStyle) {
+            PlayerUiStyle.Glass -> Color.White.copy(alpha = 0.18f)
+            PlayerUiStyle.Cinema -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+            else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+          },
         )
       },
   ) {
@@ -81,8 +95,11 @@ fun ControlsButton(
       tint = color ?: MaterialTheme.colorScheme.onSurface,
       modifier =
         Modifier
-          .padding(MaterialTheme.spacing.small)
-          .size(20.dp),
+          .padding(
+            horizontal = if (uiStyle == PlayerUiStyle.Minimal) 7.dp else MaterialTheme.spacing.small,
+            vertical = if (uiStyle == PlayerUiStyle.Minimal) 5.dp else MaterialTheme.spacing.small,
+          )
+          .size(if (uiStyle == PlayerUiStyle.Minimal) 18.dp else 20.dp),
     )
   }
 }

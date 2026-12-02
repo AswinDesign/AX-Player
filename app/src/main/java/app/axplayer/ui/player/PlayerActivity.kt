@@ -500,14 +500,16 @@ class PlayerActivity :
   private fun setupPlayerControls() {
     binding.controls.setContent {
       AxPlayerTheme {
-        PlayerControls(
-          viewModel = viewModel,
-          onBackPress = {
-            isUserFinishing = true
-            finish()
-          },
-          modifier = Modifier,
-        )
+        app.axplayer.ui.player.theme.PlayerUiTheme {
+          PlayerControls(
+            viewModel = viewModel,
+            onBackPress = {
+              isUserFinishing = true
+              finish()
+            },
+            modifier = Modifier,
+          )
+        }
       }
     }
   }

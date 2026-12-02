@@ -1,6 +1,8 @@
 package app.axplayer.ui.player.controls
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -29,6 +31,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.axplayer.preferences.PlayerButton
+import app.axplayer.preferences.PlayerUiStyle
+import app.axplayer.ui.player.theme.LocalPlayerUiStyle
 import app.axplayer.ui.player.Panels
 import app.axplayer.ui.player.PlayerActivity
 import app.axplayer.ui.player.PlayerViewModel
@@ -50,6 +54,8 @@ fun TopPlayerControlsPortrait(
 ) {
   val playlistModeEnabled = viewModel.hasPlaylistSupport()
   val clickEvent = LocalPlayerButtonsClickEvent.current
+  val uiStyle = LocalPlayerUiStyle.current
+  val transparent = hideBackground || uiStyle == PlayerUiStyle.Minimal
 
   Column {
     Row(
@@ -80,23 +86,30 @@ fun TopPlayerControlsPortrait(
           Surface(
             shape = RoundedCornerShape(50),
             color =
-              if (hideBackground) {
-                Color.Transparent
-              } else {
-                MaterialTheme.colorScheme.surfaceContainer.copy(
-                  alpha = 0.55f,
-                )
+              when {
+                transparent -> Color.Transparent
+                uiStyle == PlayerUiStyle.Glass -> Color.White.copy(alpha = 0.10f)
+                uiStyle == PlayerUiStyle.Cinema -> Color.Black.copy(alpha = 0.55f)
+                else ->
+                  MaterialTheme.colorScheme.surfaceContainer.copy(
+                    alpha = 0.55f,
+                  )
               },
             contentColor = if (hideBackground) controlColor else MaterialTheme.colorScheme.onSurface,
+            // Border follows the active player style.
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
             border =
-              if (hideBackground) {
+              if (transparent) {
                 null
               } else {
                 BorderStroke(
                   1.dp,
-                  MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                  when (uiStyle) {
+                    PlayerUiStyle.Glass -> Color.White.copy(alpha = 0.18f)
+                    PlayerUiStyle.Cinema -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                    else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                  },
                 )
               },
           ) {
@@ -163,6 +176,23 @@ fun BottomPlayerControlsPortrait(
   viewModel: PlayerViewModel,
   activity: PlayerActivity,
 ) {
+  val uiStyle = LocalPlayerUiStyle.current
+  val groupChrome =
+    when (uiStyle) {
+      PlayerUiStyle.Glass ->
+        Modifier
+          .clip(RoundedCornerShape(50))
+          .background(Color.White.copy(alpha = 0.08f))
+          .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(50))
+          .padding(horizontal = 5.dp)
+      PlayerUiStyle.Cinema ->
+        Modifier
+          .clip(RoundedCornerShape(14.dp))
+          .background(Color.Black.copy(alpha = 0.55f))
+          .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f), RoundedCornerShape(14.dp))
+          .padding(horizontal = 7.dp)
+      else -> Modifier
+    }
   Row(
     modifier = Modifier
       .fillMaxWidth()
@@ -171,7 +201,7 @@ fun BottomPlayerControlsPortrait(
     horizontalArrangement = Arrangement.Center,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    ControlsGroup {
+    ControlsGroup(modifier = groupChrome) {
       buttons.forEach { button ->
         RenderPlayerButton(
           button = button,
@@ -190,7 +220,13 @@ fun BottomPlayerControlsPortrait(
           activity = activity,
           decoder = decoder,
           playbackSpeed = playbackSpeed,
-          buttonSize = 40.dp,
+          buttonSize =
+            when (uiStyle) {
+              PlayerUiStyle.Minimal -> 34.dp
+              PlayerUiStyle.Glass -> 42.dp
+              PlayerUiStyle.Cinema -> 46.dp
+              PlayerUiStyle.Classic -> 40.dp
+            },
         )
       }
     }

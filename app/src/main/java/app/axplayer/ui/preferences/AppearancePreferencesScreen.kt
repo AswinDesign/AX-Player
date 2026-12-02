@@ -1,13 +1,20 @@
 package app.axplayer.ui.preferences
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +32,7 @@ import app.axplayer.preferences.AppearancePreferences
 import app.axplayer.preferences.BrowserPreferences
 import app.axplayer.preferences.GesturePreferences
 import app.axplayer.preferences.MultiChoiceSegmentedButton
+import app.axplayer.preferences.PlayerUiStyle
 import app.axplayer.preferences.preference.collectAsState
 import app.axplayer.presentation.Screen
 import app.axplayer.ui.preferences.components.ThemePicker
@@ -137,6 +145,54 @@ object AppearancePreferencesScreen : Screen {
                                 },
                                 enabled = darkMode != DarkMode.Light
                             )
+                        }
+                    }
+
+                    item {
+                        PreferenceSectionHeader(title = stringResource(id = R.string.pref_appearance_category_player))
+                    }
+
+                    item {
+                        PreferenceCard {
+                            val playerUiStyle by preferences.playerUiStyle.collectAsState()
+                            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                                Text(
+                                    text = stringResource(id = R.string.pref_appearance_player_style),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                                Text(
+                                    text = stringResource(id = R.string.pref_appearance_player_style_summary),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.outline,
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                                Row(
+                                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    PlayerUiStyle.entries.forEach { style ->
+                                        FilterChip(
+                                            selected = playerUiStyle == style,
+                                            onClick = { preferences.playerUiStyle.set(style) },
+                                            label = { Text(text = style.title) },
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = stringResource(
+                                        when (playerUiStyle) {
+                                            PlayerUiStyle.Classic -> R.string.pref_appearance_player_style_classic
+                                            PlayerUiStyle.Minimal -> R.string.pref_appearance_player_style_minimal
+                                            PlayerUiStyle.Glass -> R.string.pref_appearance_player_style_glass
+                                            PlayerUiStyle.Cinema -> R.string.pref_appearance_player_style_cinema
+                                        },
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
 

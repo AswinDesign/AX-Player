@@ -11,6 +11,13 @@
   <string name="pref_appearance_title">Appearance</string>
   <string name="pref_appearance_summary">Dark mode, Material You</string>
   <string name="pref_appearance_category_theme">Theme</string>
+  <string name="pref_appearance_category_player">Player interface</string>
+  <string name="pref_appearance_player_style">Control style</string>
+  <string name="pref_appearance_player_style_summary">Changes the player bars, icons, seekbar and in-player dialogs.</string>
+  <string name="pref_appearance_player_style_classic">Original AX layout: rounded translucent controls with the app accent.</string>
+  <string name="pref_appearance_player_style_minimal">Flat monochrome icons, no button backgrounds, thin seekbar.</string>
+  <string name="pref_appearance_player_style_glass">Frosted pill bars with cyan/violet accents and rounder dialogs.</string>
+  <string name="pref_appearance_player_style_cinema">Warm amber highlights, heavier bottom scrim and larger transport buttons.</string>
   <string name="pref_appearance_darkmode_system">System</string>
   <string name="pref_appearance_darkmode_light">Light</string>
   <string name="pref_appearance_darkmode_dark">Dark</string>
