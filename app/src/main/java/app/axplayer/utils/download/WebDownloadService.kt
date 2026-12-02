@@ -27,9 +27,13 @@ class WebDownloadService : Service() {
     const val ACTION_START = "app.axplayer.webdl.START"
     const val ACTION_CANCEL = "app.axplayer.webdl.CANCEL"
     const val EXTRA_URL = "url"
-    const val EXTRA_QUALITY = "quality"
+    const val EXTRA_IMAGE = "image"
+    const val EXTRA_HEIGHT = "height"
     const val EXTRA_AUDIO = "audio"
     const val EXTRA_PLAYLIST = "playlist"
+    const val EXTRA_TRIM_START = "trim_start"
+    const val EXTRA_TRIM_END = "trim_end"
+    const val EXTRA_TITLE = "title"
 
     private const val CHANNEL_ID = "web_downloads"
     private const val NOTIFICATION_ID = 41
@@ -61,19 +65,31 @@ class WebDownloadService : Service() {
           finish()
           return START_NOT_STICKY
         }
-        val quality =
-          runCatching { WebQuality.valueOf(intent.getStringExtra(EXTRA_QUALITY).orEmpty()) }
-            .getOrDefault(WebQuality.FullHd)
+        val image = intent.getBooleanExtra(EXTRA_IMAGE, false)
+        val height = intent.getIntExtra(EXTRA_HEIGHT, 0)
         val audio =
-          runCatching { WebAudioFormat.valueOf(intent.getStringExtra(EXTRA_AUDIO).orEmpty()) }
-            .getOrDefault(WebAudioFormat.M4a)
+          intent.getStringExtra(EXTRA_AUDIO)?.let { name ->
+            runCatching { WebAudioFormat.valueOf(name) }.getOrNull()
+          }
         val playlist = intent.getBooleanExtra(EXTRA_PLAYLIST, false)
+        val trimStart = intent.getLongExtra(EXTRA_TRIM_START, -1L).takeIf { it >= 0 }
+        val trimEnd = intent.getLongExtra(EXTRA_TRIM_END, -1L).takeIf { it >= 0 }
+        val title = intent.getStringExtra(EXTRA_TITLE).orEmpty()
         startForegroundCompat(buildProgressNotification(0f, null))
         job?.cancel()
         job =
           scope.launch {
             val result =
-              WebDownloader.run(this@WebDownloadService, url, quality, audio, playlist) { percent, eta, line ->
+              WebDownloader.run(
+                this@WebDownloadService,
+                url,
+                image,
+                height,
+                audio,
+                playlist,
+                trimStart,
+                trimEnd,
+              ) { percent, eta, line ->
                 WebDownloadController.progress(percent, eta, line)
                 val now = System.currentTimeMillis()
                 if (now - lastNotificationAt > 700L) {
@@ -83,7 +99,18 @@ class WebDownloadService : Service() {
               }
             result
               .onSuccess { file ->
-                WebDownloadController.done(file)
+                WebDownloadController.done(file, image)
+                WebDownloadHistory.add(
+                  this@WebDownloadService,
+                  WebDownloadHistory.Entry(
+                    title = title.ifBlank { file.name },
+                    path = file.absolutePath,
+                    size = file.length(),
+                    time = System.currentTimeMillis(),
+                    image = image,
+                    url = url,
+                  ),
+                )
                 notify(buildDoneNotification(file.name))
                 finish()
               }

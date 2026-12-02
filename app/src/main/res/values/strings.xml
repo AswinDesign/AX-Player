@@ -576,6 +576,16 @@
 <string name="web_dl_engine">Preparing the downloader…</string>
 <string name="web_dl_retry">Retry</string>
 <string name="web_dl_engine_version">yt-dlp</string>
+<string name="web_dl_history">Download history</string>
+<string name="web_dl_history_clear">Clear</string>
+<string name="web_dl_history_empty">Nothing downloaded yet. Finished videos and images show up here.</string>
+<string name="web_dl_best">Best</string>
+<string name="web_dl_trim">Trim a clip</string>
+<string name="web_dl_trim_start">Start</string>
+<string name="web_dl_trim_end">End</string>
+<string name="web_dl_detecting">Detecting link…</string>
+<string name="web_dl_open">Open</string>
+<string name="web_dl_image_detected">Image post</string>
 <string name="web_dl_cancel">Cancel</string>
 <string name="web_dl_channel">Web downloads</string>
 <string name="web_dl_channel_desc">Progress for downloads started in the Download tab</string>

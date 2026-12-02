@@ -2579,8 +2579,10 @@ class PlayerActivity :
               Log.d(TAG, "setOrientation - Aspect $aspect > 1.0, setting landscape")
               ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             } else {
-              Log.d(TAG, "setOrientation - Aspect $aspect <= 1.0, setting portrait")
-              ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+              // Vertical videos start upright, but stay free so rotating the phone
+              // unlocks the landscape player instead of being pinned to portrait.
+              Log.d(TAG, "setOrientation - Aspect $aspect <= 1.0, setting full sensor")
+              ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
             }
             orientation
           }

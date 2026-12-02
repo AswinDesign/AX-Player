@@ -18,6 +18,7 @@ object WebDownloadController {
     val etaSeconds: Long = -1L,
     val line: String? = null,
     val file: File? = null,
+    val image: Boolean = false,
     val error: String? = null,
   )
 
@@ -27,19 +28,27 @@ object WebDownloadController {
   fun start(
     context: Context,
     url: String,
-    quality: WebQuality,
-    audioFormat: WebAudioFormat,
+    image: Boolean,
+    height: Int,
+    audioFormat: WebAudioFormat?,
     playlist: Boolean,
+    trimStart: Long?,
+    trimEnd: Long?,
+    title: String,
   ) {
     if (_state.value.running) return
-    _state.value = State(running = true)
+    _state.value = State(running = true, image = image)
     val intent =
       Intent(context, WebDownloadService::class.java)
         .setAction(WebDownloadService.ACTION_START)
         .putExtra(WebDownloadService.EXTRA_URL, url)
-        .putExtra(WebDownloadService.EXTRA_QUALITY, quality.name)
-        .putExtra(WebDownloadService.EXTRA_AUDIO, audioFormat.name)
+        .putExtra(WebDownloadService.EXTRA_IMAGE, image)
+        .putExtra(WebDownloadService.EXTRA_HEIGHT, height)
+        .putExtra(WebDownloadService.EXTRA_AUDIO, audioFormat?.name)
         .putExtra(WebDownloadService.EXTRA_PLAYLIST, playlist)
+        .putExtra(WebDownloadService.EXTRA_TRIM_START, trimStart ?: -1L)
+        .putExtra(WebDownloadService.EXTRA_TRIM_END, trimEnd ?: -1L)
+        .putExtra(WebDownloadService.EXTRA_TITLE, title)
     ContextCompat.startForegroundService(context, intent)
   }
 
@@ -65,8 +74,8 @@ object WebDownloadController {
       )
   }
 
-  internal fun done(file: File) {
-    _state.value = State(running = false, percent = 100f, file = file)
+  internal fun done(file: File, image: Boolean) {
+    _state.value = State(running = false, percent = 100f, file = file, image = image)
   }
 
   internal fun failed(message: String) {
